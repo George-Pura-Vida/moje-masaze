@@ -13,12 +13,5 @@ DirectoryIndex index.php
  RewriteEngine On
  RewriteRule ^(?:\.git|\.github|var|private|tests|cron)/ - [F,L,NC]
 </IfModule>
-# WebKitty sets noindex on subdomains. Only the public home and its language
-# variants are exempt. THE_REQUEST survives internal DirectoryIndex rewrites.
-<IfModule mod_setenvif.c>
- <IfModule mod_headers.c>
-  SetEnvIfExpr "req('Host') == 'moje-masaze.jirijanousek.cz' && %{THE_REQUEST} =~ m#^(GET|HEAD) /([?]lang=(cs|sk|en|es|zh))? HTTP/[0-9.]+$#" mm_public_home
-  Header onsuccess unset X-Robots-Tag env=mm_public_home
-  Header always unset X-Robots-Tag env=mm_public_home
- </IfModule>
-</IfModule>
+
+SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.php') && %{QUERY_STRING} =~ /^(lang=(cs|sk|en|es|zh))?$/" !jj_noindex_subweb
