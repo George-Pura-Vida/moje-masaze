@@ -38,3 +38,20 @@ test('slot availability labels cannot change the submitted booking time',()=>{
  assert.equal(hours.length,11);
  for(const [,value,label] of hours)assert.equal(value,label);
 });
+
+test('public contact address stays consistent across all five languages and privacy',()=>{
+  const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  for(const text of [read('index.php'),read('privacy.php'),...['sk','en','es','zh'].map(l=>translations[l].contactDesc)]){
+    assert.ok(text.includes('Márova 8, Praha 5'));
+    assert.doesNotMatch(text,/Kotlářce/);
+  }
+});
+test('hero image has a smaller mobile source with immediate high priority',()=>{
+  const html=readFileSync(new URL('../index.php',import.meta.url),'utf8');
+  const picture=html.match(/<picture>[\s\S]*?<\/picture>/)?.[0]??'';
+  assert.match(picture,/<source[^>]+max-width: 530px[^>]+w=720/);
+  assert.match(picture,/<img[^>]+class="hero-image"[^>]+fetchpriority="high"/);
+  assert.doesNotMatch(picture,/loading="lazy"/);
+  const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
+  assert.doesNotMatch(css,/\.hero-image\s*\{[^}]*background-image/);
+});
