@@ -625,10 +625,11 @@ function mm_admin_update(string $id,string $action,array $data): array {
   $update=$db->prepare("UPDATE orders SET appointment_status='confirmed',confirmed_date=?,confirmed_time=? WHERE id=? AND kind=?");
   $update->execute([$date,$time,$id,$expectedKind]);
  }elseif($action==='cancel'||$action==='complete'){
-  if($o['kind']!=='booking'&&($action!=='cancel'||$o['appointment_status']!=='confirmed'))throw new InvalidArgumentException('Nevhodná akce.');
+  if($o['kind']!=='booking'&&($action!=='cancel'||($o['status']==='paid'&&$o['appointment_status']!=='confirmed')))throw new InvalidArgumentException('Nevhodná akce.');
   $update=$db->prepare("UPDATE orders SET appointment_status=? WHERE id=? AND appointment_status NOT IN ('cancelled','completed')");
   $update->execute([$action==='cancel'?'cancelled':'completed',$id]);
   if(!$update->rowCount())throw new InvalidArgumentException('Termín již není aktivní.');
+  if($action==='cancel')$db->prepare("DELETE FROM email_queue WHERE order_id=? AND kind IN ('new_admin','new_client') AND status IN ('failed','pending')")->execute([$id]);
  }else{throw new InvalidArgumentException('Neplatná akce.');}
  if($transaction)$db->exec('COMMIT');
  }catch(Throwable $e){if($transaction)$db->exec('ROLLBACK');throw $e;}
@@ -639,6 +640,9 @@ function mm_appointment_notice(array $o,string $action): bool {
  if($action==='schedule_gift'&&$o['kind']==='gift'&&$o['status']==='paid'){
   require_once __DIR__.'/coupon.php';
   return mm_send($o['email'],mm_mail_template($o,'paid_client'));
+ }
+ if($action==='cancel'&&$o['kind']==='gift'&&$o['status']!=='paid'){
+  return mm_send($o['email'],['subject'=>'Zrušení objednávky poukazu','text'=>'Objednávka poukazu VS '.$o['vs'].' byla zrušena. Platbu již neposílejte.','html'=>'<p>Objednávka poukazu VS '.mm_escape($o['vs']).' byla zrušena. Platbu již neposílejte.</p>']);
  }
  $confirmed=$action==='confirm';
  $heading=$confirmed?'Potvrzení termínu masáže':'Zrušení termínu masáže';

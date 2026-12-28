@@ -66,6 +66,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     try{mm_dispatch_mail(8);}catch(Throwable $e){error_log('MM manual mail pending');}
     redirect_admin('Objednávka VS '.$new['vs'].' vytvořena. E-mail byl zařazen k odeslání.');
    }
+   if(in_array($action,['delete_client','delete_order'],true)){
+    if(($_POST['confirmation']??'')!==$action)throw new InvalidArgumentException('Chybí potvrzení smazání.');
+    mm_remove_record($action,(string)($_POST[$action==='delete_client'?'client_id':'order_id']??''));
+    redirect_admin($action==='delete_client'?'Karta klienta byla smazána. Objednávky a zprávy zůstaly zachovány.':'Objednávka byla smazána.');
+   }
    if($action==='save_client'){$cid=mm_crm_save_client($_POST);redirect_admin('Klientský profil byl uložen.');}
    if($action==='archive_client'||$action==='restore_client'){mm_crm_archive_client((string)($_POST['client_id']??''),$action==='archive_client');redirect_admin('Stav klientského profilu byl změněn.');}
    if($action==='inquiry_status'){mm_crm_inquiry_status((string)($_POST['inquiry_id']??''),(string)($_POST['status']??''));redirect_admin('Zpráva byla zpracována.');}
@@ -113,7 +118,7 @@ if($authenticated){
   try{$calendarUrl='https://moje-masaze.jirijanousek.cz/calendar-feed.php?key='.rawurlencode(mm_calendar_secret());}catch(Throwable $e){$calendarUrl='';error_log('Calendar feed key: '.get_class($e));}
   $stats['all']=(int)$db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
   $stats['paid']=(int)$db->query("SELECT COUNT(*) FROM orders WHERE status='paid'")->fetchColumn();
-  $stats['pending']=(int)$db->query("SELECT COUNT(*) FROM orders WHERE status='pending'")->fetchColumn();
+  $stats['pending']=(int)$db->query("SELECT COUNT(*) FROM orders WHERE status='pending' AND appointment_status!='cancelled'")->fetchColumn();
   $stats['gifts']=(int)$db->query("SELECT COUNT(*) FROM orders WHERE kind='gift'")->fetchColumn();
  }catch(Throwable $e){$alert='Databáze momentálně není dostupná.';}
 }
@@ -122,6 +127,7 @@ function h(mixed $s): string {return mm_escape($s);}
 <!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Administrace · Klienti, kalendář a platby • Moje masáže</title>
 <style>
 :root{font-family:system-ui,Arial,sans-serif;color:#27372d;background:#f8f3ea}*{box-sizing:border-box}body{margin:0}header{background:#1c2a21;color:#fff;padding:19px 4vw;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:1.6rem}header a{color:#e4c28b;text-decoration:none}main{max-width:1300px;margin:36px auto;padding:0 20px}button,.button{border:0;border-radius:8px;padding:10px 16px;background:#2a422f;color:#fff;font-weight:700;cursor:pointer}button:hover{background:#36583d}.logout{background:#ffffff22}input,select{padding:10px;border-radius:7px;border:1px solid #d9cebb;font:inherit;min-width:0}label{font-size:.83rem;font-weight:600;display:grid;gap:5px}.login{max-width:410px;margin:35px auto;padding:25px;background:#fff;border:1px solid #e2d7c6;border-radius:15px}.login input{width:100%}.login button{width:100%;margin-top:19px}p{line-height:1.6}.notice{padding:12px 17px;margin:15px 0;background:#fff4d7;border-left:4px solid #b98c51;border-radius:6px}.error{background:#fff0ec;border-left-color:#b84d40}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:24px}.stats>div{background:white;border:1px solid #eee1d1;padding:20px;border-radius:12px}.stats strong{display:block;font-size:1.8rem}.stats small{color:#636b62}table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:.83rem}thead th{text-align:left;background:#2b3c2e;color:#fff;padding:14px 12px}tbody td{padding:15px 12px;vertical-align:top;border-bottom:1px solid #e9e5df}tbody tr:nth-child(2n){background:#fcfaf6}td p{margin:3px 0;font-size:.78rem;color:#697265;overflow-wrap:anywhere}td strong{display:block}a{color:#845529}form.inline{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:7px 0}form.inline button{font-size:.72rem;padding:9px 11px}form.inline input{max-width:130px;padding:7px}form.inline select{padding:7px} .tag{display:inline-block;background:#e5eee4;padding:3px 8px;border-radius:8px;font-size:.76rem}.pending{background:#f5e9ce}.muted{color:#6b736d}.scroll{overflow:auto;border-radius:14px;box-shadow:0 10px 32px #332b1a0b}footer{padding:35px 0;text-align:center;font-size:.78rem;color:#6f776e}@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}table{min-width:1080px}}@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}} 
+.recordActions{display:flex;flex-direction:column;gap:7px;align-items:flex-start;margin:8px 0;max-width:230px;white-space:normal}.recordActions form{margin:0}.recordActions button{font:600 14px system-ui;padding:9px 12px;white-space:normal}.recordActions .erase{color:#972c21;background:#fff2ee;border:1px solid #d6a49a}.recordActions .cancelVisit{color:#fff;background:#8b442a}.recordActions small{color:#605949}@media(max-width:720px){body .crmclient{flex-wrap:wrap;overflow-wrap:anywhere}}
 </style></head>
 <body><header><div><h1>❁ Moje masáže · Administrace</h1><small>Jiří Janoušek | Objednávky a dárkové poukazy</small></div><div><a href="/">← Web</a> <?php if($authenticated):?><form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><button name="action" value="logout" class="logout">Odhlásit se</button></form><?php endif;?></div></header>
 <main>
@@ -174,26 +180,23 @@ function h(mixed $s): string {return mm_escape($s);}
 </section>
 <?php define("MM_AUTHENTICATED",true);require __DIR__."/admin-panels.php"; ?>
 <div id="orders"></div>
-<h2>Posledních 200 objednávek</h2><p class="muted">Bankovní platbu potvrzuje výhradně Fio API. Správce zde mění pouze termín a čerpání poukazů.</p>
+<h2>Posledních 200 objednávek</h2><p class="muted">Bankovní platbu potvrzuje výhradně Fio API. Neuhrazené žádosti a zrušené objednávky lze trvale smazat. Potvrzený termín nejdřív zrušte.</p>
 <div class="scroll"><table><thead><tr><th>Objednávka</th><th>Klient</th><th>Služba</th><th>Úhrada</th><th>Správa</th></tr></thead><tbody>
 <?php foreach($orders as $o):?>
-<tr><td><strong><?=date('d.m.Y H:i',(int)$o['created_at'])?></strong><p>VS: <?=h($o['vs'])?></p><p><?=h($o['kind']==='gift'?'🎁 Poukaz':'📅 Termín')?></p></td>
+<tr><td><strong><?=date('d.m.Y H:i',(int)$o['created_at'])?></strong><p>VS: <?=h($o['vs'])?></p><p><?=h($o['kind']==='gift'?'🎁 Poukaz':'📅 Termín')?></p><?php mm_order_buttons($o);?></td>
 <td><strong><?=h($o['buyer_name'])?></strong><p><a href="mailto:<?=h($o['email'])?>"><?=h($o['email'])?></a></p><p><?=h($o['phone'])?></p><?php if($o['recipient']!==''):?><p>Pro: <?=h($o['recipient'])?></p><?php endif;?></td>
 <td><strong><?=h(MM_FOCUS[$o['focus']]??$o['focus'])?></strong><p><?=h($o['duration'])?> minut × <?=h($o['quantity'])?></p><p><?=h($o['note'])?></p></td>
-<td><strong><?=h(mm_money((int)$o['amount_cents'],$o['currency']))?></strong><span class="tag <?=$o['status']==='pending'?'pending':''?>"><?=h($o['status']==='paid'?'Zaplaceno':'Čeká na platbu')?></span><p><?=h($o['currency'])?></p></td>
+<td><strong><?=h(mm_money((int)$o['amount_cents'],$o['currency']))?></strong><span class="tag <?=$o['status']==='pending'?'pending':''?>"><?=h($o['status']==='paid'?'Zaplaceno':($o['appointment_status']==='cancelled'?'Zrušeno':'Čeká na platbu'))?></span><p><?=h($o['currency'])?></p></td>
 <td>
 <?php if($o['kind']==='booking'):?>
 <span class="tag"><?=h(match($o['appointment_status']){'requested'=>'Žádost','confirmed'=>'Potvrzený termín','cancelled'=>'Zrušeno','completed'=>'Dokončeno',default=>'Žádost'})?></span>
 <?php if($o['confirmed_date']!==''):?><p><?=h($o['confirmed_date'])?> <?=h($o['confirmed_time'])?></p><?php endif;?>
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
-<label>Datum<input type="date" name="confirmed_date" value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>" required></label><label>Čas<input type="time" name="confirmed_time" step="900" value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>" required></label><button name="action" value="confirm">Potvrdit</button></form>
-<form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="complete">Dokončit</button><button name="action" value="cancel" onclick="return confirm('Zrušit rezervaci a informovat klienta? Platba zůstane beze změny.')">Zrušit rezervaci</button></form>
+<label>Datum<input type="date" name="confirmed_date" value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>" required></label><label>Čas<input type="time" name="confirmed_time" step="900" value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>" required></label><button name="action" value="confirm"><?=$o['appointment_status']==='cancelled'?'Obnovit a potvrdit':'Potvrdit'?></button></form>
+<?php if(!in_array($o['appointment_status'],['cancelled','completed'],true)):?>
+<form method="post"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="complete">Dokončit</button></form>
+<?php endif;?>
 <?php else:?>
-<?php if($o['appointment_status']==='confirmed'):?>
-<form method="post" onsubmit="return confirm('Zrušit termín a informovat klienta? Poukaz zůstane platný.')">
-<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
-<button name="action" value="cancel">Zrušit termín poukazu</button></form>
-<?php endif; ?>
 <p>Vyčerpáno: <?=h($o['redeemed_count'])?> / <?=h($o['quantity'])?></p>
 <?php if($o['status']==='paid'&&$o['redeemed_count']<$o['quantity']):?>
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="redeem" onclick="return confirm('Potvrdit využití jedné masáže z poukazu?')">Uplatnit 1 masáž</button></form>

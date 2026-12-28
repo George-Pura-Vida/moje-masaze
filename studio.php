@@ -133,3 +133,62 @@ function mm_save_design(array $in): void {
   if(file_put_contents($tmp,$json)!==strlen($json)||!rename($tmp,$path))throw new RuntimeException();
  }finally{if(isset($tmp)&&file_exists($tmp))unlink($tmp);fclose($lock);}
 }
+
+function mm_remove_record(string $action,string $id): void {
+ if(!preg_match('/^[a-f0-9]{24}$/D',$id))throw new InvalidArgumentException('Neplatné ID.');
+ $db=mm_db();
+ $db->exec('BEGIN IMMEDIATE');
+ try{
+  if($action==='delete_client'){
+   $db->prepare("UPDATE orders SET client_id='removed' WHERE client_id=?")->execute([$id]);
+   $db->prepare("UPDATE inquiries SET client_id='' WHERE client_id=?")->execute([$id]);
+   $q=$db->prepare('DELETE FROM clients WHERE id=?');
+  }elseif($action==='delete_order'){
+   $db->prepare("DELETE FROM email_queue WHERE order_id=? AND status!='sending'")->execute([$id]);
+   $q=$db->prepare("DELETE FROM orders WHERE id=? AND status='pending' AND paid_at IS NULL AND fio_id IS NULL AND redeemed_count=0 AND (appointment_status='cancelled' OR (appointment_status='requested' AND confirmed_date='')) AND NOT EXISTS(SELECT 1 FROM email_queue WHERE order_id=orders.id)");
+  }else throw new InvalidArgumentException('Neplatná akce.');
+  $q->execute([$id]);
+  if($q->rowCount()!==1)throw new InvalidArgumentException('Záznam nelze smazat. Objednávka musí být nepotvrzená nebo zrušená, bez platby a bez probíhajícího odesílání.');
+  $db->exec('COMMIT');
+ }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+}
+
+function mm_client_buttons(array $client): void { ?>
+<div class="recordActions">
+<form method="post">
+<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>">
+<input type="hidden" name="client_id" value="<?=h($client['id'])?>">
+<button name="action" value="<?=$client['archived']?'restore_client':'archive_client'?>"><?=$client['archived']?'Obnovit klienta':'Zrušit klienta'?></button>
+</form>
+<form method="post" onsubmit="return confirm('Trvale smazat kartu klienta i poznámky? Objednávky, platby a zprávy včetně kontaktních údajů zůstanou v evidenci. Tuto akci nelze vrátit.')">
+<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>">
+<input type="hidden" name="client_id" value="<?=h($client['id'])?>">
+<input type="hidden" name="confirmation" value="delete_client">
+<button class="erase" name="action" value="delete_client">Smazat klienta</button>
+</form></div>
+<?php }
+function mm_order_buttons(array $order): void {
+ $state=$order['appointment_status'];
+ $paid=$order['status']==='paid';
+ $gift=$order['kind']==='gift';
+ ?>
+<div class="recordActions">
+<?php if(!in_array($state,['cancelled','completed'],true)&&(!$gift||!$paid||$state==='confirmed')):?>
+<form method="post" onsubmit="return confirm('Zrušit a informovat klienta e-mailem? Případná platba se nevrací a uhrazený poukaz zůstane platný.')">
+<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>">
+<input type="hidden" name="order_id" value="<?=h($order['id'])?>">
+<button class="cancelVisit" name="action" value="cancel"><?=$gift&&$paid?'Zrušit termín poukazu':'Zrušit objednávku'?></button>
+</form>
+<?php endif; ?>
+<?php if($state==='cancelled'):?><strong><?=$gift&&$paid?'Termín zrušen':'Zrušeno'?></strong><?php endif;?>
+<?php if(!$paid&&($state==='cancelled'||($state==='requested'&&$order['confirmed_date']===''))):?>
+<form method="post" onsubmit="return confirm('Trvale smazat objednávku bez e-mailu klientovi? VS <?=h($order['vs'])?>? Zkontrolujte, že klient nic nezaplatil. Smazání nelze vrátit.')">
+<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>">
+<input type="hidden" name="order_id" value="<?=h($order['id'])?>">
+<input type="hidden" name="confirmation" value="delete_order">
+<button class="erase" name="action" value="delete_order">Smazat objednávku</button>
+</form>
+<?php elseif($paid):?><small>Uhrazeno · platba zůstává v evidenci.</small>
+<?php elseif($state!=='completed'):?><small>Po zrušení lze objednávku smazat.</small><?php endif;?>
+</div>
+<?php }

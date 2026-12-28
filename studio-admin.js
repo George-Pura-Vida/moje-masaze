@@ -98,4 +98,14 @@
  picker.onchange=selectPhoto;look.oninput=paint;
  look.onreset=()=>setTimeout(()=>{paint();selectPhoto()},0);
  look.onsubmit=e=>{if(!confirm(e.submitter?.name==='restore'?'Vrátit původní vzhled webu?':'Zveřejnit nový vzhled?'))e.preventDefault()};
+ function openSection(){
+  const id=location.hash.slice(1);
+  if(['pricing','createOrder','appearance'].includes(id)){
+   $(id).open=true;
+   $(id).scrollIntoView();
+  }
+ }
+ window.addEventListener('hashchange',openSection);
+ document.querySelectorAll('.crmnav a').forEach(link=>link.addEventListener('click',()=>{if(link.hash===location.hash)openSection()}));
+ openSection();
 })();

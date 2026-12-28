@@ -105,7 +105,7 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
 <nav class="crmnav" aria-label="Správa systému">
  <a href="#dashboard">📊 Přehled</a><a href="#clients">👥 Klienti</a>
  <a href="#calendar">📆 Kalendář</a><a href="#inquiries">✉️ Zprávy <?php if($inboxNew):?>(<?=$inboxNew?>)<?php endif;?></a>
- <a href="#orders">💳 Objednávky a platby</a><a href="#security">🔐 Heslo a zabezpečení</a>
+ <a href="#orders">💳 Objednávky a platby</a><a href="#createOrder">+ Objednávka</a><a href="#pricing">Ceny a náklady</a><a href="#appearance">Vzhled</a><a href="#security">🔐 Heslo a zabezpečení</a>
 </nav>
 <section id="dashboard" class="crmpanel"><h2>Manažerský přehled</h2>
  <p class="crmhint">Příjmy zahrnují pouze objednávky ověřeně uhrazené bankou. EUR a CZK se nesčítají dohromady.</p>
@@ -124,7 +124,7 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
 </section>
 <section id="clients" class="crmpanel">
  <div class="crmtitle"><h2>👥 Databáze klientů</h2><a href="admin.php?export=clients" style="font-weight:700">↓ Export CSV (Excel)</a></div>
- <p class="crmhint">Každá objednávka a zpráva propojuje klientský profil podle e-mailu. Historie masáží a bankovních úhrad zůstává u objednávek.</p>
+ <p class="crmhint">Zrušeného klienta můžete obnovit. Smazání karty je trvalé. Každá objednávka a zpráva propojuje klientský profil podle e-mailu. Historie masáží a bankovních úhrad zůstává u objednávek.</p>
  <div class="crmcols"><div>
   <form method="get" class="crmsearch"><input type="search" name="q" value="<?=h($search)?>" maxlength="100" placeholder="Hledat jméno, telefon nebo e-mail"><button type="submit">Hledat</button></form>
   <div class="crmlist">
@@ -133,7 +133,7 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
    <div><a href="admin.php?client=<?=h(rawurlencode($cl['id']))?>#clients"><?=h($cl['full_name'])?></a>
    <small><?=h($cl['email'])?> · <?=h($cl['phone'])?></small>
    <small><?=h($cl['order_count'])?> objednávek · <?=h(mm_money((int)$cl['paid_czk'],'CZK'))?><?php if((int)$cl['paid_eur']):?> · <?=h(mm_money((int)$cl['paid_eur'],'EUR'))?><?php endif;?></small>
-   </div><div><a href="admin.php?client=<?=h(rawurlencode($cl['id']))?>#clients">Otevřít ↗</a></div></div>
+   </div><div><a href="admin.php?client=<?=h(rawurlencode($cl['id']))?>#clients">Otevřít ↗</a><?php mm_client_buttons($cl);?></div></div>
   <?php endforeach;?></div>
  </div><div>
   <h3><?= $profile?'Karta klienta':'Nový klient' ?></h3>
@@ -147,13 +147,13 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
    <button name="action" value="save_client" type="submit"><?= $profile?'Uložit změny':'Vytvořit klienta' ?></button>
   </form>
   <?php if($profile):?>
-   <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="client_id" value="<?=h($profile['id'])?>"><button name="action" value="<?=$profile['archived']?'restore_client':'archive_client'?>" class="logout"><?=$profile['archived']?'Obnovit klienta':'Archivovat klienta'?></button></form>
+   <?php mm_client_buttons($profile);?>
    <h3 style="margin-top:24px">Historie masáží a úhrad</h3>
    <?php if(!$history):?><p class="crmhint">Klient zatím nemá objednávky.</p><?php endif;?>
    <?php foreach($history as $o):?><div class="crmclient"><div>
     <b><?=h(date('d.m.Y',(int)$o['created_at']))?> · <?=h(MM_FOCUS[$o['focus']]??$o['focus'])?></b>
     <small><?=h($o['duration'])?> min × <?=h($o['quantity'])?> · <?=h($o['confirmed_date']?:$o['preferred_date'])?> <?=h($o['confirmed_time']?:$o['preferred_time'])?></small>
-    <small><?=h(mm_money((int)$o['amount_cents'],$o['currency']))?> · <?=h($o['status']==='paid'?'Zaplaceno':'Nezaplaceno')?> · VS <?=h($o['vs'])?></small>
+    <small><?=h(mm_money((int)$o['amount_cents'],$o['currency']))?> · <?=h($o['status']==='paid'?'Zaplaceno':'Nezaplaceno')?> · VS <?=h($o['vs'])?></small><?php mm_order_buttons($o);?>
    </div></div><?php endforeach;?>
   <?php endif;?>
  </div></div>
