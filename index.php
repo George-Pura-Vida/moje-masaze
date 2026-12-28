@@ -42,7 +42,23 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 <?php for($i=1;$i<=8;$i++)if(mm_photo_state($i)==='hidden'):?>.service-card:nth-child(<?=$i?>){display:block}<?php endif;?>
 <?php if(mm_photo_state(9)==='hidden'):?>.about-photo{display:none}.about-grid{grid-template-columns:1fr}<?php endif;?>
 <?php if(mm_photo_state(0)==='hidden'):?>.hero{background:#263427}<?php endif;?>
-</style></head>
+</style><style>
+#languages{position:relative;flex:none;color:white;font:600 14px var(--sans)}
+#languages summary,#languages a{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+#languages summary{list-style:none;padding:0 10px;border:1px solid #ffffff47;border-radius:10px;gap:7px}
+#languages summary::-webkit-details-marker{display:none}
+#languages summary:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;margin:-3px 2px 0 1px}
+#languages details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#languages svg{display:block;width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #8886}
+#languages .choices{position:absolute;top:calc(100% + 7px);right:0;background:#fffdf8;box-shadow:0 8px 26px #0003;border-radius:12px;padding:5px;width:172px;z-index:110}
+#languages a{padding:0 10px;text-decoration:none;color:#203729;border-radius:8px}
+#languages a[aria-current]{background:#e2ecdf}
+#languages a[aria-current]:after{content:"✓";margin-left:auto}
+#languages a:hover{background:#f2e7d4}
+#languages :focus-visible{outline:2px solid #b5824d;outline-offset:1px}
+@media(max-width:530px){#languages summary{padding:0 6px;gap:5px;font-size:13px}}
+</style>
+</head>
 <body>
 <a class="skip" href="#main">Přejít na obsah</a>
 <header class="site-header" id="top"><div class="nav-wrap">
@@ -50,7 +66,20 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 <nav id="navigation" class="nav-links" aria-label="Hlavní navigace">
 <a href="#sluzby" data-t="navServices">Masáže</a><a href="#cenik" data-t="navPricing">Ceník a balíčky</a><a href="#o-mne" data-t="navAbout">Kdo jsem</a><a href="#prubeh" data-t="navProcess">Jak to probíhá</a><a href="#poukazy" data-t="navGifts">Dárkové poukazy</a><a href="#kontakt" data-t="navContact">Kontakt</a>
 <a class="nav-reserve" href="#rezervace" data-t="navBook">Rezervovat masáž</a></nav>
-<div class="nav-actions"><label class="lang-label" for="langPicker"><span aria-hidden="true">🌐</span><select id="langPicker" aria-label="Language"><option value="cs">🇨🇿 CZ</option><option value="sk">🇸🇰 SK</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option></select></label><button type="button" class="burger" id="menuToggle" aria-label="Otevřít nabídku" aria-controls="navigation" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="nav-actions"><div id="languages">
+<select id="langPicker" aria-label="Language" hidden><option value="cs">CZ</option><option value="sk">SK</option><option value="en">EN</option><option value="es">ES</option></select>
+<details><summary aria-label="Jazyk / Language"></summary>
+<div class="choices">
+<a href="?lang=cs" lang="cs" hreflang="cs">
+<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#d7141a" d="M0 10h30v10H0z"/><path fill="#11457e" d="M0 0l15 10L0 20z"/></svg>Čeština</a>
+<a href="?lang=sk" lang="sk" hreflang="sk">
+<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0b4ea2" d="M0 6.667h30V14H0z"/><path fill="#ee1c25" d="M0 13.333h30V20H0z"/><path fill="#ee1c25" stroke="white" stroke-width=".6" d="M5 5.2h8q1 8-4 10Q4 13 5 5.2z"/><path stroke="white" stroke-width="1" d="M9 6v7M7.3 7.7h3.4M6.5 9.7h5"/><path fill="#0b4ea2" d="M5.9 12.2q.9-1.6 1.8-.5 1.3-2.7 2.6 0 .9-1.1 1.8.5Q11 14 9 14.9q-2-.9-3.1-2.7"/></svg>Slovenčina</a>
+<a href="?lang=en" lang="en" hreflang="en">
+<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="white" stroke-width="4" d="M0 0l30 20M0 20L30 0"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M0 20L30 0"/><path stroke="white" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>English</a>
+<a href="?lang=es" lang="es" hreflang="es">
+<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/><path fill="#aa151b" d="M6 8h4v3q-2 3-4 0zM6 6.8l1 .3 1-.9 1 .9 1-.3-.5 1H6.5z"/><path fill="white" d="M8 8h2v2H8zM6 10h2v2H6zM5 8h.6v4H5zM10.4 8h.6v4h-.6z"/></svg>Español</a>
+</div></details></div>
+<button type="button" class="burger" id="menuToggle" aria-label="Otevřít nabídku" aria-controls="navigation" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </div></header>
 <main id="main">
 <section class="hero"><picture>
@@ -140,4 +169,27 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
  </div>
 </section>
 </main><footer class="footer"><div class="container footer-inner"><div><strong>❁ DOTYK & KLID</strong><p>Jiří Janoušek · IČO 13798804 · Márova 8, Praha 5</p></div><div><a href="privacy.php" data-t="footerPrivacy">Ochrana údajů a podmínky</a><a class="footer-admin" href="admin.php" rel="nofollow"><span aria-hidden="true">⚙</span> <span data-contact="adminLink">Administrace</span></a><a href="#top" data-t="footerTop">Nahoru ↑</a><span>© <?=date('Y')?> Jiří Janoušek</span></div></div></footer>
+<script>
+(()=>{
+ const root=document.getElementById('languages'),list=root.querySelector('details'),head=root.querySelector('summary'),picker=root.querySelector('select'),links=[...root.querySelectorAll('a')];
+ function sync(){
+  const active=links.find(a=>a.lang===picker.value)||links[0];
+  head.replaceChildren(active.querySelector('svg').cloneNode(true),picker.selectedOptions[0].textContent);
+  head.setAttribute('aria-label','Jazyk / Language · '+active.textContent.trim());
+  links.forEach(a=>a===active?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ }
+ sync();
+ document.addEventListener('DOMContentLoaded',()=>{
+  sync();
+  picker.addEventListener('change',sync);
+  links.forEach(a=>a.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();picker.value=a.lang;picker.dispatchEvent(new Event('change',{bubbles:true}));
+   list.open=false;head.focus();
+  }));
+ });
+ list.addEventListener('keydown',e=>{if(e.key==='Escape'){list.open=false;head.focus()}});
+ for(const type of ['click','focusin'])document.addEventListener(type,e=>{if(!root.contains(e.target))list.open=false});
+})();
+</script>
 </body></html>
