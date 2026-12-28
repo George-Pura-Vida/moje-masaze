@@ -1,5 +1,5 @@
 import {qrcodegen} from './vendor/qrcodegen.js';
-import {translations} from './i18n.js';
+import {translations} from './i18n.js?v=4';
 const $=s=>document.querySelector(s),form=$('#bookingForm'),duration=$('#duration'),quantity=$('#count'),kind=$('#kind'),currency=$('#currency');
 const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#currencyHelp'),submit=$('#sendOrder');
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');
@@ -10,20 +10,18 @@ const ui={
  sk:{currencyLabel:'Mena platby',rateText:'Prepočet kurzom ČNB: 1 EUR = {rate} CZK. Cena v EUR je zaokrúhlená na celé euro a potvrdí sa pri objednávke.',eurOff:'Platby v EUR zatiaľ nie sú aktívne. Zvoľte CZK.',rateMissing:'Kurz EUR nie je dostupný. Zvoľte CZK.',czkHint:'Platba v CZK na účet Fio.'},
  en:{currencyLabel:'Payment currency',rateText:'CNB reference rate: 1 EUR = {rate} CZK. EUR prices are rounded to whole euros; the final amount is confirmed when ordering.',eurOff:'EUR payments are not activated yet. Please select CZK.',rateMissing:'EUR exchange rate unavailable. Please select CZK.',czkHint:'CZK payment to Fio Bank.'},
  es:{currencyLabel:'Moneda de pago',rateText:'Cambio del banco central checo: 1 EUR = {rate} CZK. EUR se redondea a euros enteros. Importe final al confirmar.',eurOff:'Los pagos en EUR aún no están activos. Selecciona CZK.',rateMissing:'Cambio de EUR no disponible. Selecciona CZK.',czkHint:'Pago en CZK a Fio Bank.'},
- zh:{currencyLabel:'支付货币',rateText:'捷克央行参考汇率：1 欧元 = {rate} 捷克克朗。欧元金额四舍五入至整数，下单时确认最终金额。',eurOff:'欧元付款尚未启用。请选择 CZK。',rateMissing:'暂时无法获取欧元汇率。请选择 CZK。',czkHint:'通过 Fio 银行账户支付捷克克朗。'}
 };
-let lang='cs';try{const requested=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mm_lang');if(['cs','sk','en','es','zh'].includes(requested))lang=requested;}catch{}
-const regional={cs:'cs-CZ',sk:'sk-SK',en:'en-GB',es:'es-ES',zh:'zh-CN'};
+let lang='cs';try{const requested=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mm_lang');if(['cs','sk','en','es'].includes(requested))lang=requested;}catch{}
+const regional={cs:'cs-CZ',sk:'sk-SK',en:'en-GB',es:'es-ES'};
 let quote=null,latestOrder=null,epoch=0;
 function t(k){return translations[lang]?.[k]||ui[lang]?.[k]||ui.cs[k]||k;}
 function format(cents,ccy='CZK'){return new Intl.NumberFormat(regional[lang],{style:'currency',currency:ccy,minimumFractionDigits:cents%100===0?0:2,maximumFractionDigits:cents%100===0?0:2}).format(cents/100);}
-function priceCents(){const base=duration.value==='180'?300000:200000,n=Number(quantity.value),pct=n===2?95:n===3?90:100;return base*n*pct/100;}
+function priceCents(){const base=Number(duration.dataset['p'+duration.value])*100,n=Number(quantity.value),pct=n===2?95:n===3?90:100;return base*n*pct/100;}
 const contactCopy={
  cs:{eyebrow:'OSOBNÍ KONTAKT',title:'Napište mi. Rád odpovím.',description:'Máte otázku k masážím, volným termínům nebo dárkovým poukazům? Nechte mi zprávu. Odpověď dostanete osobně.',name:'Jméno a příjmení *',email:'E-mail *',phone:'Telefon (nepovinný)',subject:'Předmět zprávy *',subjectMassage:'Dotaz k masáži',subjectBooking:'Termíny a rezervace',subjectGift:'Dárkové poukazy',subjectOther:'Jiný dotaz',message:'Vaše zpráva *',consent:'Souhlasím se zpracováním údajů pouze pro vyřízení dotazu a odpověď.',privacy:'Ochrana osobních údajů',send:'Odeslat zprávu ↗',adminLink:'Administrace',sending:'Odesílám zprávu…',sentTitle:'Zpráva přijata',sent:'Děkuji za zprávu. Potvrzení vám přijde e-mailem.',error:'Zprávu nelze odeslat. Zkuste to prosím znovu.',invalid:'Doplňte povinné údaje.'},
  sk:{eyebrow:'OSOBNÝ KONTAKT',title:'Napíšte mi. Rád odpoviem.',description:'Máte otázky k masážam, termínom alebo poukazom? Pošlite mi správu.',name:'Meno a priezvisko *',email:'E-mail *',phone:'Telefón (voliteľný)',subject:'Predmet správy *',subjectMassage:'Otázka k masáži',subjectBooking:'Termíny a rezervácie',subjectGift:'Darčekové poukazy',subjectOther:'Iná otázka',message:'Vaša správa *',consent:'Súhlasím so spracovaním údajov na vybavenie otázky a odpoveď.',privacy:'Ochrana osobných údajov',send:'Odoslať správu ↗',adminLink:'Administrácia',sending:'Odosielam správu…',sentTitle:'Správa prijatá',sent:'Ďakujem za správu. Potvrdenie vám príde e-mailom.',error:'Správu nemožno odoslať.',invalid:'Doplňte povinné údaje.'},
  en:{eyebrow:'GET IN TOUCH',title:'Have a question? I’m here to help.',description:'Ask about massages, available times or gift vouchers. I will respond personally.',name:'Full name *',email:'Email *',phone:'Phone (optional)',subject:'Message subject *',subjectMassage:'Question about a massage',subjectBooking:'Appointments and reservations',subjectGift:'Gift vouchers',subjectOther:'Other question',message:'Your message *',consent:'I agree to the processing of my details only to answer this enquiry.',privacy:'Privacy policy',send:'Send message ↗',adminLink:'Administration',sending:'Sending your message…',sentTitle:'Message received',sent:'Thank you for your message. You’ll receive a confirmation email.',error:'Unable to send the message.',invalid:'Please complete the required fields.'},
  es:{eyebrow:'CONTACTO PERSONAL',title:'Escríbeme. Estaré encantado de responder.',description:'¿Tienes preguntas sobre masajes, horarios o tarjetas regalo? Envíame un mensaje.',name:'Nombre completo *',email:'Correo electrónico *',phone:'Teléfono (opcional)',subject:'Asunto *',subjectMassage:'Consulta sobre masajes',subjectBooking:'Citas y reservas',subjectGift:'Tarjetas regalo',subjectOther:'Otra consulta',message:'Tu mensaje *',consent:'Acepto el tratamiento de los datos únicamente para responder a mi consulta.',privacy:'Privacidad',send:'Enviar mensaje ↗',adminLink:'Administración',sending:'Enviando mensaje…',sentTitle:'Mensaje recibido',sent:'Gracias por tu mensaje. Recibirás una confirmación por correo electrónico.',error:'No se pudo enviar el mensaje.',invalid:'Completa los campos obligatorios.'},
- zh:{eyebrow:'直接联系',title:'欢迎留言，我会亲自回复。',description:'对按摩、预约时间或礼品券有疑问？请给我留言。',name:'姓名 *',email:'邮箱 *',phone:'电话（选填）',subject:'主题 *',subjectMassage:'按摩咨询',subjectBooking:'预约与时间',subjectGift:'礼品券',subjectOther:'其他问题',message:'留言 *',consent:'我同意仅为回复咨询而处理我的联系信息。',privacy:'隐私政策',send:'发送消息 ↗',adminLink:'管理后台',sending:'正在发送…',sentTitle:'已收到留言',sent:'感谢您的留言。您将收到确认邮件。',error:'暂时无法发送消息。',invalid:'请填写必填信息。'}
 };
 function renderContactLanguage(){
  const messages=contactCopy[lang]||contactCopy.cs;
@@ -31,19 +29,20 @@ function renderContactLanguage(){
 }
 
 function renderLang(){
- document.documentElement.lang=lang==='zh'?'zh-CN':lang;$('#langPicker').value=lang;
+ document.documentElement.lang=lang;$('#langPicker').value=lang;
  document.querySelectorAll('[data-t]').forEach(el=>{
   const k=el.dataset.t,val=translations[lang]?.[k]||original.get(el);
   if((k==='heroTitle'||k==='aboutTitle')&&val.includes('^')){
    const parts=val.split('^');el.replaceChildren(document.createTextNode(parts[0]),document.createElement('br'),document.createTextNode(parts.slice(1).join('^')));
   }else if(lang==='cs'&&originalHeading.has(el)){el.innerHTML=originalHeading.get(el);}
+  else if(k==='duration60'||k==='duration180'){el.textContent=val.split('•')[0].trim()+' • '+format(Number(duration.dataset['p'+el.value])*100);}
   else{el.textContent=val;}
  });
  form.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
  form.querySelector('.currency-choice label>span').textContent=t('currencyLabel');
  setSlotNotice($('#date').value?'ready':'initial');
  renderContactLanguage();
- document.title=({cs:'Moje masáže',sk:'Moje masáže',en:'My Massages',es:'Mis masajes',zh:'我的按摩'})[lang]+' · Dotyk & klid';
+ document.title=({cs:'Moje masáže',sk:'Moje masáže',en:'My Massages',es:'Mis masajes'})[lang]+' · Dotyk & klid';
  renderPrice();
 }
 $('#langPicker').addEventListener('change',e=>{
@@ -60,7 +59,7 @@ document.querySelectorAll('[data-select-gift]').forEach(a=>a.addEventListener('c
 function updateKind(){const gift=kind.value==='gift';$('#recipientBox').hidden=!gift;$('#dateBox').hidden=false;$('#timeBox').hidden=false;$('#date').disabled=false;$('#time').disabled=false;}
 let submittingOrder=false;
 function renderPrice(){
- const czk=priceCents(),n=Number(quantity.value),full=(duration.value==='180'?300000:200000)*n;
+ const czk=priceCents(),n=Number(quantity.value),full=(Number(duration.dataset['p'+duration.value])*100)*n;
  if(currency.value==='EUR'){
   if(quote?.eur_enabled&&Number.isInteger(quote.eur_cents)){priceLabel.textContent=format(quote.eur_cents,'EUR');currencyHelp.textContent=t('rateText').replace('{rate}',String(quote.rate).replace('.',','));submit.disabled=submittingOrder;}
   else{priceLabel.textContent='— EUR';currencyHelp.textContent=t(quote?.eur_enabled===false?'eurOff':'rateMissing');submit.disabled=true;}
@@ -85,7 +84,6 @@ const slotsMessages={
  sk:{initial:'Dátum aj hodinu môžete vybrať pred súhlasom. Bez hodiny ostáva termín na dohodu.',loading:'Kontrolujem voľné hodiny…',ready:'Dostupné hodiny sú v zozname. Termín potvrdí masér.',unavailable:'Na tento deň už nie je voľný čas.',error:'Dostupnosť teraz nie je možné overiť.'},
  en:{initial:'Choose date and time before giving consent. Leave the time blank to arrange it later.',loading:'Checking available times…',ready:'Available times are shown. Your therapist will confirm the appointment.',unavailable:'No available slots for this date.',error:'Availability is temporarily unavailable.'},
  es:{initial:'Selecciona fecha y hora antes de aceptar las condiciones. Puedes dejar la hora para acordarla.',loading:'Comprobando horarios disponibles…',ready:'Horarios disponibles. El masajista confirmará la cita.',unavailable:'No hay horas disponibles en esta fecha.',error:'No se puede comprobar la disponibilidad.'},
- zh:{initial:'勾选同意前即可选择日期和时间，也可以稍后商定。',loading:'正在查询空闲时段…',ready:'可选时段已显示，最终时间需由按摩师确认。',unavailable:'当天没有可预订时间。',error:'暂时无法查询可用时间。'}
 };
 let slotsEpoch=0;
 function setSlotNotice(message,type=''){const el=$('#slotNotice');if(!el)return;el.textContent=(slotsMessages[lang]||slotsMessages.cs)[message];el.classList.toggle('warning',type==='warning');}

@@ -55,6 +55,17 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     session_regenerate_id(true);$_SESSION['mm_admin_auth']=true;$_SESSION['mm_admin_version']=mm_admin_session_version();
     redirect_admin('Heslo administrátora bylo bezpečně změněno.');
    }
+   if($action==='check_market'){session_write_close();mm_json(200,mm_check_market((int)($_POST['source']??-1)));}
+   if($action==='save_tariff'){mm_update_tariff($_POST);redirect_admin('Ceník i kalkulace byly uloženy.');}
+   if($action==='save_design'){mm_save_design($_POST);redirect_admin('Vzhled webu byl uložen.');}
+   if($action==='manual_order'){
+    $data=$_POST;
+    $data['terms']=isset($data['terms']);
+    $data['currency']='CZK';
+    $new=mm_create_order($data,'admin');
+    try{mm_dispatch_mail(8);}catch(Throwable $e){error_log('MM manual mail pending');}
+    redirect_admin('Objednávka VS '.$new['vs'].' vytvořena. E-mail byl zařazen k odeslání.');
+   }
    if($action==='save_client'){$cid=mm_crm_save_client($_POST);redirect_admin('Klientský profil byl uložen.');}
    if($action==='archive_client'||$action==='restore_client'){mm_crm_archive_client((string)($_POST['client_id']??''),$action==='archive_client');redirect_admin('Stav klientského profilu byl změněn.');}
    if($action==='inquiry_status'){mm_crm_inquiry_status((string)($_POST['inquiry_id']??''),(string)($_POST['status']??''));redirect_admin('Zpráva byla zpracována.');}
@@ -140,6 +151,7 @@ function h(mixed $s): string {return mm_escape($s);}
 <button type="submit">Poslat odkaz pro obnovu</button></form></details></section>
 <?php endif;?>
 <?php else:?>
+<?php require __DIR__.'/studio-panel.php'; ?>
 <div class="stats"><div><strong><?=$stats['all']?></strong><small>Všechny objednávky</small></div><div><strong><?=$stats['paid']?></strong><small>Ověřeně uhrazené</small></div><div><strong><?=$stats['pending']?></strong><small>Čekají na platbu</small></div><div><strong><?=$stats['gifts']?></strong><small>Dárkové poukazy</small></div></div>
 <section style="background:white;border:1px solid #e5d8c8;padding:20px;border-radius:14px;margin:12px 0 25px">
 <h2 style="margin:0 0 12px">📆 Rezervační kalendář</h2>
@@ -175,8 +187,13 @@ function h(mixed $s): string {return mm_escape($s);}
 <?php if($o['confirmed_date']!==''):?><p><?=h($o['confirmed_date'])?> <?=h($o['confirmed_time'])?></p><?php endif;?>
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
 <label>Datum<input type="date" name="confirmed_date" value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>" required></label><label>Čas<input type="time" name="confirmed_time" step="900" value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>" required></label><button name="action" value="confirm">Potvrdit</button></form>
-<form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="complete">Dokončit</button><button name="action" value="cancel" onclick="return confirm('Opravdu zrušit termín?')">Zrušit</button></form>
+<form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="complete">Dokončit</button><button name="action" value="cancel" onclick="return confirm('Zrušit rezervaci a informovat klienta? Platba zůstane beze změny.')">Zrušit rezervaci</button></form>
 <?php else:?>
+<?php if($o['appointment_status']==='confirmed'):?>
+<form method="post" onsubmit="return confirm('Zrušit termín a informovat klienta? Poukaz zůstane platný.')">
+<input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
+<button name="action" value="cancel">Zrušit termín poukazu</button></form>
+<?php endif; ?>
 <p>Vyčerpáno: <?=h($o['redeemed_count'])?> / <?=h($o['quantity'])?></p>
 <?php if($o['status']==='paid'&&$o['redeemed_count']<$o['quantity']):?>
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="redeem" onclick="return confirm('Potvrdit využití jedné masáže z poukazu?')">Uplatnit 1 masáž</button></form>

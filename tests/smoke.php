@@ -210,4 +210,19 @@ check(mm_mail_template($paidGift,'new_client')['inline_qr_token']===null,
  'order acknowledgement contains no redemption QR');
 if(function_exists('imagepng'))check(str_starts_with(mm_voucher_qr_png($gift['token'])??'',"\x89PNG"),'gift QR renders as PNG');
 
+$samples=['Klasická sportovně - relaxační masáž 60 min 750,-','60 min … 800 KČ',
+ '30 minut 45 minut 60 minut 90 minut 120 minut Klasická relaxační masáž 580 800 990 1.450 1.850',
+ '60 min 1&nbsp;250 Kč','Klasická masáž 55 minut: 1 150 Kč'];
+foreach(mm_sources() as $i=>$source){
+ check(mm_extract($samples[$i],$source[4])===mm_tariff()['c'.$i],'market sample '.$i);
+ check(mm_extract('No valid price',$source[4])===null,'unavailable source '.$i);
+}
+$inputPrices=array_map('strval',mm_tariff());
+$inputPrices['p60']='1201';
+try{mm_update_tariff($inputPrices);throw new RuntimeException('Unexpected publication');}
+catch(InvalidArgumentException $e){check(mm_price(60,1)===200000,'publication requires confirmation');}
+mm_update_tariff($inputPrices+['publish'=>'yes']);
+check(mm_price(60,3)===324270 && mm_price(180,1)===300000,'custom prices and discounts');
+$oldGift=mm_admin_update($gift['id'],'cancel',[]);
+check($oldGift['appointment_status']==='cancelled'&&$oldGift['status']==='paid','cancelling a gift visit preserves payment');
 echo "All smoke tests passed.\n";

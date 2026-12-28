@@ -6,7 +6,7 @@ DirectoryIndex index.php
  Header always set Referrer-Policy "strict-origin-when-cross-origin"
  Header always set Permissions-Policy "geolocation=(),camera=(),microphone=()"
 </IfModule>
-<FilesMatch "^(README.*|.*\.md|.*\.env|.*\.sqlite|.*\.log|\.gitignore|lib\.php|crm\.php|coupon\.php|admin-auth\.php|admin-panels\.php|google-calendar-lib\.php)$">
+<FilesMatch "^(README.*|.*\.md|.*\.env|.*\.sqlite|.*\.log|\.gitignore|lib\.php|crm\.php|coupon\.php|admin-auth\.php|admin-panels\.php|studio\.php|studio-panel\.php|google-calendar-lib\.php)$">
  Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
@@ -14,4 +14,4 @@ DirectoryIndex index.php
  RewriteRule ^(?:\.git|\.github|var|private|tests|cron)/ - [F,L,NC]
 </IfModule>
 
-SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.php') && %{QUERY_STRING} =~ /^(lang=(cs|sk|en|es|zh))?$/" !jj_noindex_subweb
+SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.php') && %{QUERY_STRING} =~ /^(lang=(cs|sk|en|es))?$/" !jj_noindex_subweb

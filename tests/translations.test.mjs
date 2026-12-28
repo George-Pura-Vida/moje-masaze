@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {groups, translations} from '../i18n.js';
 
-test('all five languages have complete UI translations',()=>{
+test('all four languages have complete UI translations',()=>{
   const base=Object.values(groups).flatMap(x=>x.split(' '));
   assert.equal(base.length,new Set(base).size,'UI keys should not be duplicated');
-  for(const lang of ['sk','en','es','zh']){
+  for(const lang of ['sk','en','es']){
     assert.deepEqual(Object.keys(translations[lang]).filter(x=>base.includes(x)).sort(),[...base].sort(),lang);
     for(const [key,value] of Object.entries(translations[lang]))assert.ok(typeof value==='string'&&value.length>0,lang+'/'+key);
   }
@@ -39,9 +39,9 @@ test('slot availability labels cannot change the submitted booking time',()=>{
  for(const [,value,label] of hours)assert.equal(value,label);
 });
 
-test('public contact address stays consistent across all five languages and privacy',()=>{
+test('public contact address stays consistent across all four languages and privacy',()=>{
   const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
-  for(const text of [read('index.php'),read('privacy.php'),...['sk','en','es','zh'].map(l=>translations[l].contactDesc)]){
+  for(const text of [read('index.php'),read('privacy.php'),...['sk','en','es'].map(l=>translations[l].contactDesc)]){
     assert.ok(text.includes('Márova 8, Praha 5'));
     assert.doesNotMatch(text,/Kotlářce/);
   }

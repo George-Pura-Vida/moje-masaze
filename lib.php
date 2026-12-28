@@ -175,9 +175,10 @@ CREATE TABLE IF NOT EXISTS massage_blocks (
   @chmod($file,0600);
   return $ready=$db;
 }
+require_once __DIR__.'/studio.php';
 function mm_price(int $duration,int $quantity): int {
   if(!in_array($duration,[60,180],true)||!in_array($quantity,[1,2,3],true))throw new InvalidArgumentException('Neplatný balíček.');
-  $unit=$duration===60?200000:300000;
+  $unit=mm_tariff()['p'.$duration]*100;
   $percent=$quantity===1?100:($quantity===2?95:90);
   return intdiv($unit*$quantity*$percent,100);
 }
@@ -397,7 +398,7 @@ function mm_create_order(array $in,string $ip): array {
   }
   if($prefTime!==''&&!preg_match('/\A(?:09|10|11|12|13|14|15|16|17|18|19):00\z/D',$prefTime))throw new InvalidArgumentException('Neplatná hodina.');
   if($prefTime!==''&&$prefDate==='')throw new InvalidArgumentException('Pro hodinu zvolte také datum.');
-  $lang=$in['lang']??'cs';if(!in_array($lang,['cs','sk','en','es','zh'],true))$lang='cs';
+  $lang=$in['lang']??'cs';if(!in_array($lang,['cs','sk','en','es'],true))$lang='cs';
   $db=mm_db();$id=bin2hex(random_bytes(12));$token=bin2hex(random_bytes(24));
   if($prefDate!==''&&$prefTime!==''){
     if(!mm_slot_is_free($prefDate,$prefTime,$duration))throw new InvalidArgumentException('Vybraný čas již není volný. Zvolte prosím jiný.');
@@ -448,7 +449,7 @@ function mm_mail_template(array $o,string $kind): array {
   if($admin)$head=$paid?'Nová uhrazená objednávka':'Nový požadavek na masáž';
   $intro=$admin?'Zpráva pro administrátora.':
     ($paid?($gift?'Platba byla ověřena podle bankovního výpisu. Děkujeme za objednávku.':'Vaše úhrada byla ověřena bankou. Termín ještě osobně potvrdíme.'):'Děkujeme za objednávku. Proveďte platbu pomocí QR kódu a variabilního symbolu. Rezervovaný termín zatím není potvrzen.');
-  $lang=$admin?'cs':(in_array(($o['lang']??'cs'),['cs','sk','en','es','zh'],true)?$o['lang']:'cs');
+  $lang=$admin?'cs':(in_array(($o['lang']??'cs'),['cs','sk','en','es'],true)?$o['lang']:'cs');
   $salutation=mm_salutation((string)$o['buyer_name']);
   $localizations=[
     'sk'=>[
@@ -481,16 +482,6 @@ function mm_mail_template(array $o,string $kind): array {
       'link'=>'Abrir QR de pago','voucher'=>'Ver tarjeta regalo','pay'=>'Comprueba la cuenta, el importe exacto y la referencia antes de pagar.',
       'fields'=>['Objednávka'=>'Pedido','Masáž'=>'Masaje','Délka'=>'Duración','Počet masáží'=>'Sesiones','Cena'=>'Precio','Variabilní symbol'=>'Referencia de pago','Pro koho'=>'Destinatario','Preferovaný termín'=>'Fecha preferida']
     ],
-    'zh'=>[
-      'salutation'=>'您好，',
-      'subjectNew'=>'🌿 订单已收到 • 我的按摩','subjectPaid'=>'✅ 付款已确认 • 我的按摩','subjectGift'=>'🎁 您的礼品券 • 我的按摩',
-      'headNew'=>'您的订单已收到','headGift'=>'礼品券等待付款','headPaid'=>'付款已确认','headPaidGift'=>'您的礼品券已准备好',
-      'introNew'=>'感谢您的订单。请使用付款二维码及付款识别码支付。预约时间仍需另行确认。',
-      'introPaid'=>'银行已确认收款。按摩预约时间将另行确认。',
-      'introGiftPaid'=>'银行已核实收款。感谢您的订单。',
-      'link'=>'打开付款二维码','voucher'=>'查看礼品券','pay'=>'付款前请核对银行账户、金额和付款识别码。',
-      'fields'=>['Objednávka'=>'订单','Masáž'=>'按摩','Délka'=>'时长','Počet masáží'=>'次数','Cena'=>'价格','Variabilní symbol'=>'付款识别码','Pro koho'=>'赠予对象','Preferovaný termín'=>'期望时间']
-    ]
   ];
   $L=$localizations[$lang]??null;
   if($L!==null && !$admin){
@@ -634,9 +625,10 @@ function mm_admin_update(string $id,string $action,array $data): array {
   $update=$db->prepare("UPDATE orders SET appointment_status='confirmed',confirmed_date=?,confirmed_time=? WHERE id=? AND kind=?");
   $update->execute([$date,$time,$id,$expectedKind]);
  }elseif($action==='cancel'||$action==='complete'){
-  if($o['kind']!=='booking')throw new InvalidArgumentException('Nevhodná akce.');
-  $update=$db->prepare('UPDATE orders SET appointment_status=? WHERE id=?');
+  if($o['kind']!=='booking'&&($action!=='cancel'||$o['appointment_status']!=='confirmed'))throw new InvalidArgumentException('Nevhodná akce.');
+  $update=$db->prepare("UPDATE orders SET appointment_status=? WHERE id=? AND appointment_status NOT IN ('cancelled','completed')");
   $update->execute([$action==='cancel'?'cancelled':'completed',$id]);
+  if(!$update->rowCount())throw new InvalidArgumentException('Termín již není aktivní.');
  }else{throw new InvalidArgumentException('Neplatná akce.');}
  if($transaction)$db->exec('COMMIT');
  }catch(Throwable $e){if($transaction)$db->exec('ROLLBACK');throw $e;}

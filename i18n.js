@@ -1,7 +1,7 @@
 import sk from './i18n-sk.js';
 import en from './i18n-en.js';
 import es from './i18n-es.js';
-import zh from './i18n-zh.js';
+
 export const groups={
 nav:'brandTag navServices navPricing navAbout navProcess navGifts navContact navBook',
 hero:'heroEyebrow heroTitle heroText heroButton heroExplore heroNote benefit1 benefit2 benefit3 benefit4',
@@ -18,7 +18,7 @@ contact:'contactEyebrow contactTitle contactDesc footerPrivacy footerTop',
 currency:'currencyLabel',
 };
 export const translations={cs:{}};
-for(const [lang,src] of Object.entries({sk,en,es,zh})){
+for(const [lang,src] of Object.entries({sk,en,es})){
  const out={};
  for(const [group,names] of Object.entries(groups)){
    const keys=names.split(' '),values=(src[group]||'').split('|');

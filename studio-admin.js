@@ -1,0 +1,101 @@
+(()=>{
+ const $=id=>document.getElementById(id),form=$('tariff'),field=k=>form.elements.namedItem(k);
+ const val=k=>Number(field(k).value);
+ const money=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' Kč';
+ const rows=[...form.querySelectorAll('.rowPrice')];
+ function calc(){
+  const prices=rows.map((r,i)=>{
+   const p=val('c'+i)*60/Number(r.dataset.min);
+   r.querySelector('output').textContent=money(p)+'/h';
+   return p;
+  }).sort((a,b)=>a-b);
+  const mid=prices[2],diff=val('p60')-mid;
+  $('median').textContent='Medián '+money(mid)+'/h · průměr '+money(prices.reduce((a,b)=>a+b)/5)+'/h · vaše hodina '+(diff>0?'+':'')+money(diff)+' oproti mediánu';
+  for(const m of [60,180]){
+   const price=val('p'+m),hours=m/60,fee=val('fee')/100;
+   const work=(hours+val('gap')/60)*val('target');
+   const cash=val('fixed')*hours/Math.max(1,val('hours'))+val('supply');
+   const cost=cash+work+price*fee;
+   const floor=(cash+work)/(1-fee-val('margin')/100);
+   const suggestion=Math.ceil(Math.max(mid*hours,floor)/10-1e-9)*10;
+   const net=price-cost;
+   const rep=$('report'+m);
+   rep.replaceChildren();
+   function line(msg,bad=false){
+    const el=document.createElement('div');el.textContent=msg;if(bad)el.className='warn';rep.append(el);
+   }
+   line('Za hodinu masáže '+money(price/hours));
+   line('Provoz '+money(cash)+' · práce '+money(work)+' · poplatek '+money(price*fee));
+   line('Celkové náklady '+money(cost));
+   line('Zisk '+money(net)+' · marže '+(price?(100*net/price).toFixed(1)+' %':'—'),net<0);
+   line('Cena pro cílovou marži '+money(floor));
+   for(const n of [2,3]){
+    const total=price*n*(n===2?.95:.90);
+    const profit=total*(1-fee)-n*(work+cash);
+    line(n+'× za '+money(total)+' · zisk '+money(profit),profit<0);
+   }
+   const btn=form.querySelector('[data-use="'+m+'"]');
+   btn.textContent='Použít návrh '+money(suggestion);
+   btn.disabled=suggestion>99999;
+   btn.onclick=()=>{field('p'+m).value=suggestion;calc()};
+  }
+ }
+ form.oninput=calc;calc();
+ form.onsubmit=e=>{
+  const changed=['p60','p180'].some(k=>field(k).value!==field(k).defaultValue);
+  if(changed&&!confirm('Zveřejnit pro nové objednávky? 60 min za '+money(val('p60'))+', 180 min za '+money(val('p180'))+'.')){e.preventDefault();return}
+  if(changed){const flag=document.createElement('input');flag.type='hidden';flag.name='publish';flag.value='yes';form.append(flag)}
+ };
+ async function check(){
+  const btn=$('marketCheck');if(btn.disabled)return;
+  btn.disabled=true;
+  await Promise.all(rows.map(async(r,i)=>{
+   const box=r.querySelector('[role=status]');box.textContent='Kontroluji…';
+   try{
+    const response=await fetch('admin.php',{method:'POST',body:new URLSearchParams({csrf:field('csrf').value,action:'check_market',source:i})});
+    const result=await response.json();
+    if(!Number.isInteger(result.price))throw Error();
+    box.textContent=money(result.price)+' · '+new Date(result.time*1000).toLocaleString('cs-CZ');
+    if(val('c'+i)!==result.price){
+     const use=document.createElement('button');use.type='button';use.textContent='Převzít';
+     use.onclick=()=>{field('c'+i).value=result.price;use.remove();calc()};box.append(' ',use);
+    }
+   }catch{box.textContent='Ověřte ručně přes odkaz. Ponechána uložená cena.'}
+  }));
+  btn.disabled=false;
+ }
+ $('marketCheck').onclick=check;
+ let checked=false;
+ $('pricing').ontoggle=()=>{if($('pricing').open&&!checked){checked=true;check()}};
+ const manual=$('manualOrder'),el=manual.elements;
+ function total(){
+  const n=Number(el.count.value);
+  const cents=Number(el.duration.selectedOptions[0].dataset.price)*n*[0,100,95,90][n];
+  el.expected_amount_cents.disabled=false;el.expected_amount_cents.value=cents;
+  $('manualTotal').textContent='Celkem '+money(cents/100);
+ }
+ manual.oninput=total;total();
+ manual.onsubmit=e=>{if(!confirm('Vytvořit objednávku a poslat údaje na '+el.email.value+'?'))e.preventDefault();else manual.querySelector('button').disabled=true};
+ const frame=$('preview'),look=$('look'),picker=$('photoPick');
+ function paint(){
+  const config={};
+  look.querySelectorAll('[data-default]').forEach(x=>{if(x.value!==x.dataset.default&&x.validity.valid)config[x.name]=x.type==='color'?x.value:Number(x.value)});
+  frame.contentWindow.mmApply?.(config);
+ }
+ function selectPhoto(){
+  look.querySelectorAll('[data-photo]').forEach(x=>x.style.display=x.dataset.photo===picker.value?'grid':'none');
+  const i=Number(picker.value);
+  frame.contentDocument.querySelector(i===0?'.hero':i===9?'.about-photo':i===10?'.side-image':'.service-card:nth-child('+i+')')?.scrollIntoView({block:'center'});
+ }
+ $('appearance').ontoggle=()=>{if($('appearance').open&&!frame.hasAttribute('src'))frame.src='index.php'};
+ frame.onload=()=>{
+  frame.contentDocument.addEventListener('click',e=>{if(e.target.closest('a,button'))e.preventDefault()},true);
+  frame.contentDocument.addEventListener('submit',e=>e.preventDefault());
+  paint();selectPhoto();
+ };
+ $('desktopView').onclick=()=>frame.style.maxWidth='100%';
+ $('phoneView').onclick=()=>frame.style.maxWidth='390px';
+ picker.onchange=selectPhoto;look.oninput=paint;
+ look.onreset=()=>setTimeout(()=>{paint();selectPhoto()},0);
+ look.onsubmit=e=>{if(!confirm(e.submitter?.name==='restore'?'Vrátit původní vzhled webu?':'Zveřejnit nový vzhled?'))e.preventDefault()};
+})();
