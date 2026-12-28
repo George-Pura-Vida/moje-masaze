@@ -8,14 +8,14 @@ const MM_ACCOUNT='223366333/2010';
 const MM_OWNER='Jiří Janoušek';
 const MM_ADMIN_DEFAULT='jgjanousek@gmail.com';
 const MM_FOCUS=[
- 'holistic'=>'Celostní relaxační masáž',
- 'sensual'=>'Smyslová a tantrická relaxační masáž',
- 'back'=>'Záda, šíje a svaly',
  'sport'=>'Sportovní masáž nohou a lýtek',
- 'head'=>'Masáž hlavy a obličeje',
+ 'back'=>'Záda, šíje a svaly',
  'stones'=>'Lávové kameny',
  'towels'=>'Horké ručníky',
- 'touch'=>'Terapeutický dotek'
+ 'head'=>'Masáž hlavy a obličeje',
+ 'touch'=>'Terapeutický dotek',
+ 'sensual'=>'Smyslová a tantrická relaxační masáž',
+ 'holistic'=>'Celostní relaxační masáž'
 ];
 function mm_private_dir(): string {
   static $ready=null;

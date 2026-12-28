@@ -94,6 +94,13 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
 .crmday strong{display:block;margin-bottom:5px;color:#293c2e}
 .crmevent{display:block;background:#e4f0e5;border-left:3px solid #648c6c;border-radius:4px;padding:4px 5px;margin-top:4px;font-size:.73rem;color:#22402b;text-decoration:none;overflow-wrap:anywhere}
 .crmevent--pending{background:#f7e9d4;border-left-color:#c69a59;color:#77582e}
+#deleteInquiry{max-width:min(440px,92vw);border:0;border-radius:16px;padding:24px;color:#243b2b;overflow-wrap:anywhere}
+#deleteInquiry::backdrop{background:#10251891}
+#deleteInquiry button{margin:4px 0}
+#deleteMsgSubject{font-weight:bold}
+button.eraseMessage{background:#fff1ed;color:#932d1e;border:1px solid #d6a49a}
+button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:white}
+#inquiries{scroll-margin-top:145px}
 .crminquiry{padding:13px;border:1px solid #e5d9c9;border-radius:9px;margin-bottom:10px;background:#fdfbf7}
 .crminquiry p{white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere}.crminquiry small{color:#667164}
 .crmhint{font-size:.8rem;color:#71695f;line-height:1.5}
@@ -176,6 +183,32 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
   </div><?php endfor;?></div></div>
  <p class="crmhint">Zeleně jsou potvrzené termíny, béžově předběžné žádosti, fialově obsazenost Google Kalendáře. Po propojení se nové volné hodiny ověřují i přes Google Calendar FreeBusy.</p>
 </section>
+<dialog id="deleteInquiry" aria-labelledby="deleteMsgTitle">
+ <form method="post">
+  <h2 id="deleteMsgTitle">Trvale smazat zprávu?</h2>
+  <p id="deleteMsgSubject"></p>
+  <p>Smaže se tato zpráva a její dosud neodeslaná oznámení. Klient, objednávky a doručené e-maily zůstanou zachované.</p>
+  <input type="hidden" name="csrf" value="<?=h(mm_csrf())?>">
+  <input type="hidden" name="action" value="delete_message">
+  <input type="hidden" name="inquiry_id">
+  <button type="button" autofocus id="keepMessage">Ponechat zprávu</button>
+  <button class="eraseMessage" name="confirmed" value="yes">Trvale smazat</button>
+ </form>
+</dialog>
+<script>
+(()=>{
+ const dialog=document.getElementById('deleteInquiry');
+ document.getElementById('keepMessage').onclick=()=>dialog.close();
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-message]');
+  if(!button)return;
+  const row=button.closest('.crminquiry');
+  dialog.querySelector('[name=inquiry_id]').value=button.dataset.message;
+  document.getElementById('deleteMsgSubject').textContent=row.querySelector('b').textContent+' · '+row.querySelector('small').textContent.trim();
+  dialog.showModal();
+ });
+})();
+</script>
 <section id="inquiries" class="crmpanel"><div class="crmtitle"><h2>✉️ Kontaktní formulář a zprávy</h2><span class="crmstatus"><?=$inboxNew?> nových</span></div>
  <p class="crmhint">Zprávy přicházejí z formuláře na webu; klient i správce dostávají samostatné grafické potvrzení e-mailem.</p>
  <?php if(!$messages):?><p>Žádná zpráva zatím nepřišla.</p><?php endif;?>
@@ -190,6 +223,7 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
    <input type="hidden" name="inquiry_id" value="<?=h($m['id'])?>">
    <label>Stav <select name="status"><option value="new" <?=$m['status']==='new'?'selected':''?>>Nová</option><option value="read" <?=$m['status']==='read'?'selected':''?>>Přečtená</option><option value="resolved" <?=$m['status']==='resolved'?'selected':''?>>Vyřízená</option></select></label>
    <button type="submit">Uložit stav</button>
+   <button type="button" class="eraseMessage" data-message="<?=h($m['id'])?>">Smazat zprávu</button>
   </form>
  </div><?php endforeach;?>
 </section>

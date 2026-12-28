@@ -88,7 +88,10 @@ function mm_fields(): array {
  $fields=[
  'bodyFont'=>['Běžný text',0,$fonts],'titleFont'=>['Nadpisy',1,$fonts],
  'size'=>['Základ písma (px)',16,14,22],'buttonSize'=>['Písmo tlačítek (px)',16,12,24],
- 'radius'=>['Zaoblení tlačítek (px)',50,0,60],'pad'=>['Výplň tlačítek (px)',12,6,26],
+ 'radius'=>['Rohy tlačítek',50,0,60],
+ 'cardRadius'=>['Rohy cenových karet',19,0,60],
+ 'edgeWidth'=>['Tloušťka okraje tlačítek',1,0,6],
+ 'pad'=>['Výplň tlačítek (px)',12,6,26],
  'photoRadius'=>['Zaoblení fotek (px)',15,0,60],'shade'=>['Přitmavení úvodu (%)',0,0,75],
  'cream'=>['Pozadí','#faf7f0'],'sand'=>['Plochy sekcí','#f1e9dc'],'ink'=>['Text','#1d271f'],'heading'=>['Nadpisy sekcí','#263427'],
  'primary'=>['Hlavní tlačítko','#986031'],'primaryText'=>['Text na hlavním tlačítku','#ffffff'],
@@ -134,6 +137,22 @@ function mm_save_design(array $in): void {
  }finally{if(isset($tmp)&&file_exists($tmp))unlink($tmp);fclose($lock);}
 }
 
+function mm_delete_message(string $id): void {
+ if(!preg_match('/^[a-f0-9]{24}$/D',$id))throw new InvalidArgumentException('Neplatné číslo zprávy.');
+ $lock=mm_mail_queue_lock('inquiry-mail');
+ if($lock===null)throw new InvalidArgumentException('Právě se odesílá pošta. Zkuste smazání znovu za okamžik.');
+ try{
+  $db=mm_db();
+  $db->exec('BEGIN IMMEDIATE');
+  try{
+   $db->prepare('DELETE FROM inquiry_email_queue WHERE inquiry_id=?')->execute([$id]);
+   $q=$db->prepare('DELETE FROM inquiries WHERE id=?');
+   $q->execute([$id]);
+   if($q->rowCount()!==1)throw new InvalidArgumentException('Zpráva už není v seznamu.');
+   $db->exec('COMMIT');
+  }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+ }finally{fclose($lock);}
+}
 function mm_remove_record(string $action,string $id): void {
  if(!preg_match('/^[a-f0-9]{24}$/D',$id))throw new InvalidArgumentException('Neplatné ID.');
  $db=mm_db();

@@ -28,6 +28,17 @@ function mm_num($k,$label,$min=0,$max=99999){
 #studio .controls{max-height:660px;overflow:auto;padding-right:10px}
 #studio .controls .gridInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:800px){#studio .layout{display:block}#studio .controls{max-height:330px}#studio .rowPrice{grid-template-columns:1.35fr 1fr}#studio iframe{height:470px}}
+#studio .shapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px;margin:6px 0 16px}
+#studio .shapes button{padding:9px 3px;min-height:44px;background:white;color:#243b2b;border:1px solid #90a28d;margin:0;font-size:14px}
+#studio .shapes button[aria-pressed=true]{background:#243b2b;color:white;outline:2px solid #b5824d;outline-offset:2px}
+#studio .shapeLine{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:12px;margin:4px 0 12px}
+#studio .shapeLine input[type=range]{accent-color:#305135;padding:0;cursor:pointer}
+#studio .shapeLine input[type=number]{padding:6px}
+#studio .shapeDemo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 16px}
+#studio .shapeDemo div{padding:14px 5px;text-align:center;border:1px solid #decfb9;background:#fff}
+#studio .shapeDemo div+div{background:#29382b}
+#studio .shapeDemo span{display:inline-block;font:600 13px system-ui;padding:9px 7px;background:#18241d;color:white;border:1px solid transparent}
+#studio .shapeDemo div+div span{background:linear-gradient(125deg,#c99a64,#8a562f);border-color:#e0b989}
 </style>
 <div id="studio">
 <details id="pricing"><summary>Ceny, náklady a konkurence</summary>
@@ -102,12 +113,32 @@ mm_num('margin','Cílová marže · %',0,60);
 <button name="mode" value="hidden" style="background:#943928">Smazat fotografii</button>
 <button name="mode" value="original">Obnovit původní</button>
 </form></details>
-<details id="appearance"><summary>Vzhled webu a kompozice fotografií</summary>
+<details id="appearance"><summary>Vzhled · tvar tlačítek, barvy a fotografie</summary>
 <form method="post" id="look"><?php mm_hidden('save_design');?>
 <input type="hidden" name="version" value="<?=$design['rev']?>">
 <p class="muted">Změny se projeví v náhledu. Zkontrolujte čitelnost na světlém i tmavém pozadí.</p>
-<div class="layout"><div class="controls"><div class="gridInputs">
+<div class="layout"><div class="controls">
+<div id="shapeSettings">
+<h3 style="margin-top:0">Tvar tlačítek</h3>
+<div class="shapes" role="group" aria-label="Předvolby zaoblení">
+<?php foreach([0=>'Hranatá',6=>'Jemné rohy',14=>'Zaoblená',50=>'Oválná'] as $r=>$title):?>
+<button type="button" data-radius="<?=$r?>" style="border-radius:<?=$r?>px"><?=$title?></button>
+<?php endforeach;?>
+</div>
+<?php $shapeFields=['radius','cardRadius','edgeWidth'];foreach($shapeFields as $key):
+ $field=mm_fields()[$key];$cur=$design[$key]??$field[1];?>
+<label for="px-<?=$key?>"><?=$field[0]?> (px)</label>
+<div class="shapeLine">
+<input type="range" min="0" max="<?=$field[3]?>" value="<?=$cur?>" aria-label="<?=$field[0]?> v pixelech" data-slide="<?=$key?>">
+<input type="number" id="px-<?=$key?>" name="<?=$key?>" required min="0" max="<?=$field[3]?>" data-default="<?=$field[1]?>" value="<?=$cur?>">
+</div>
+<?php endforeach;?>
+<div class="shapeDemo" aria-hidden="true"><div><span>Vybrat masáž</span></div><div><span>Vybrat masáž</span></div></div>
+<button type="button" id="showCards">Ukázat ceník v náhledu</button>
+</div>
+<h3>Písmo a barvy</h3><div class="gridInputs">
 <?php foreach(mm_fields() as $k=>$f):
+ if(in_array($k,$shapeFields,true))continue;
  if($k==='x0'):?></div><label>Upravit fotografii<select id="photoPick"><?php foreach(mm_images() as $i=>$name):?><option value="<?=$i?>"><?=h($name)?></option><?php endforeach;?></select></label><div class="gridInputs"><?php endif;
  $v=$design[$k]??$f[1];$photo=preg_match('/^(x|y|zoom)(\d+)$/',$k,$match); ?>
 <label <?=$photo?'data-photo="'.$match[2].'"':''?>><?=h($f[0])?>

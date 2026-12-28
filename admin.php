@@ -79,6 +79,12 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    }
    if($action==='save_client'){$cid=mm_crm_save_client($_POST);redirect_admin('Klientský profil byl uložen.');}
    if($action==='archive_client'||$action==='restore_client'){mm_crm_archive_client((string)($_POST['client_id']??''),$action==='archive_client');redirect_admin('Stav klientského profilu byl změněn.');}
+   if($action==='delete_message'){
+    if(($_POST['confirmed']??'')!=='yes')throw new InvalidArgumentException('Potvrďte smazání zprávy.');
+    mm_delete_message((string)($_POST['inquiry_id']??''));
+    header('Location: admin.php?notice='.rawurlencode('Zpráva byla smazána.').'#inquiries',true,303);
+    exit;
+   }
    if($action==='inquiry_status'){mm_crm_inquiry_status((string)($_POST['inquiry_id']??''),(string)($_POST['status']??''));redirect_admin('Zpráva byla zpracována.');}
    if($action==='add_block'){mm_block_create((string)($_POST['block_date']??''),(string)($_POST['block_start']??''),(string)($_POST['block_end']??''),(string)($_POST['block_note']??''));redirect_admin('Časová blokace byla vytvořena.');}
    if($action==='delete_block'){$blockId=filter_var($_POST['block_id']??null,FILTER_VALIDATE_INT);if(!$blockId||$blockId<1)throw new InvalidArgumentException('Neplatná blokace.');$delete=mm_db()->prepare('DELETE FROM massage_blocks WHERE id=?');$delete->execute([$blockId]);redirect_admin('Blokace byla zrušena.');}

@@ -10,6 +10,10 @@ function mmApply(v){
  if(v.size)put('html','font-size',v.size+'px');
  for(const [key,sel,prop] of [['primary','.btn-gold','background'],['primaryText','.btn-gold','color'],['secondary','.btn-dark','background'],['secondaryText','.btn-dark','color']])if(v[key])put(sel,prop,v[key]);
  if(v.radius!=null)put('.btn','border-radius',v.radius+'px');
+ if(v.cardRadius!=null)put('.price-card','border-radius',v.cardRadius+'px');
+ if(v.edgeWidth!=null)put('.btn','border-width',v.edgeWidth+'px');
+ if(v.edgeWidth>0)put('.btn-dark','border-color','#b5824d');
+ put('.price-card.featured>p:not(.duration)','color','#f3e8d9');
  if(v.pad)put('.btn','padding-block',v.pad+'px');
  if(v.buttonSize)put('.btn','font-size',v.buttonSize+'px');
  if(v.photoRadius!=null)put('.service-card,.about-photo,.booking-side','border-radius',v.photoRadius+'px');

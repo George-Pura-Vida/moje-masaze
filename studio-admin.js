@@ -77,7 +77,36 @@
  manual.oninput=total;total();
  manual.onsubmit=e=>{if(!confirm('Vytvořit objednávku a poslat údaje na '+el.email.value+'?'))e.preventDefault();else manual.querySelector('button').disabled=true};
  const frame=$('preview'),look=$('look'),picker=$('photoPick');
+ const sliders=[...look.querySelectorAll('[data-slide]')];
+ const presets=[...look.querySelectorAll('[data-radius]')];
+ const control=k=>look.elements.namedItem(k);
+ const sample=look.querySelector('.shapeDemo');
+ let viewingCards=false;
+ function showCards(){
+  viewingCards=true;
+  const doc=frame.contentDocument;
+  const target=doc?.querySelector('.price-card .btn');
+  if(target)frame.contentWindow.scrollBy(0,target.getBoundingClientRect().top-frame.clientHeight*.65);
+ }
+ $('showCards').onclick=showCards;
+ function drawShapes(){
+  for(const s of sliders){
+   const num=control(s.dataset.slide);
+   if(num.validity.valid)s.value=num.value;
+  }
+  for(const btn of presets)btn.setAttribute('aria-pressed',String(btn.dataset.radius===control('radius').value));
+  sample.querySelectorAll('div').forEach(el=>el.style.borderRadius=control('cardRadius').value+'px');
+  sample.querySelectorAll('span').forEach(el=>{
+   el.style.borderRadius=control('radius').value+'px';
+   el.style.borderWidth=control('edgeWidth').value+'px';
+   if(el===sample.querySelector('span'))el.style.borderColor=control('edgeWidth').value==='1'?'transparent':'#b5824d';
+  });
+ }
+ for(const s of sliders)s.oninput=()=>{control(s.dataset.slide).value=s.value};
+ for(const btn of presets)btn.onclick=()=>{control('radius').value=btn.dataset.radius;paint();showCards()};
+ drawShapes();
  function paint(){
+  drawShapes();
   const config={};
   look.querySelectorAll('[data-default]').forEach(x=>{if(x.value!==x.dataset.default&&x.validity.valid)config[x.name]=x.type==='color'?x.value:Number(x.value)});
   frame.contentWindow.mmApply?.(config);
@@ -91,12 +120,13 @@
  frame.onload=()=>{
   frame.contentDocument.addEventListener('click',e=>{if(e.target.closest('a,button'))e.preventDefault()},true);
   frame.contentDocument.addEventListener('submit',e=>e.preventDefault());
-  paint();selectPhoto();
+  paint();if(viewingCards)showCards();else selectPhoto();
  };
  $('desktopView').onclick=()=>frame.style.maxWidth='100%';
  $('phoneView').onclick=()=>frame.style.maxWidth='390px';
- picker.onchange=selectPhoto;look.oninput=paint;
- look.onreset=()=>setTimeout(()=>{paint();selectPhoto()},0);
+ picker.onchange=()=>{viewingCards=false;selectPhoto()};
+ look.oninput=e=>{paint();if(e.target.closest('#shapeSettings')&&!viewingCards)showCards()};
+ look.onreset=()=>setTimeout(()=>{viewingCards=false;paint();selectPhoto()},0);
  look.onsubmit=e=>{if(!confirm(e.submitter?.name==='restore'?'Vrátit původní vzhled webu?':'Zveřejnit nový vzhled?'))e.preventDefault()};
  const pm=$('photoManager'),slot=$('slot'),file=$('photoFile'),preview=$('photoPreview'),status=$('photoStatus'),savePhoto=pm.querySelector('[value=upload]');
  let large,small,serial=0,localURL;
