@@ -58,14 +58,59 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 #languages :focus-visible{outline:2px solid #b5824d;outline-offset:1px}
 @media(max-width:530px){#languages summary{padding:0 6px;gap:5px;font-size:13px}}
 </style>
+<style>
+#moreLinks{position:relative}
+#moreLinks button,#quickDialog button{font:inherit;cursor:pointer}
+#moreLinks .moreToggle{background:transparent;border:0;color:#fff;font-size:.84rem;padding:10px 0}
+#moreLinks .moreToggle:after{content:"⌄";margin-left:5px}
+#extraItems{display:grid;gap:6px;position:absolute;top:100%;right:0;width:300px;padding:16px;background:#fcf8ed;border-radius:14px;box-shadow:0 12px 30px #0003}
+#moreLinks #extraItems>*{display:block;background:transparent;color:#193e33;border:0;text-align:left;font:600 15px/1.35 var(--sans);white-space:normal;padding:13px 10px;text-decoration:none}
+#moreLinks #extraItems .quickAction{border:1px solid #183f33;border-radius:9px;text-align:center;font-size:17px}
+#moreLinks #extraItems .shareAction{background:#e8eddf}
+#moreLinks #extraItems .contactAction,#quickDialog .quickPrimary{background:#163e32;color:white}
+#moreLinks #extraItems>*:hover,#quickDialog .quickPrimary:hover{filter:brightness(.92);text-decoration:underline}
+#quickDialog{background:var(--cream);color:var(--ink);width:min(94vw,480px);max-height:88dvh;overflow:auto;border:0;border-radius:18px;margin:auto;padding:clamp(18px,4vw,30px);box-shadow:0 12px 70px #0004}
+#quickDialog::backdrop{background:#0d1e18ac}
+#quickDialog h2{font:500 1.8rem/1.2 var(--serif);margin:0 40px 18px 0}
+#quickDialog .quickClose{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#e6eadf;color:#163e32;font-size:26px}
+#quickDialog .quickPrimary{display:block;border:0;margin-top:18px;padding:12px 16px;border-radius:9px;text-decoration:none;text-align:center;font-weight:600;width:100%}
+#quickDialog a:not(.quickPrimary){color:inherit;overflow-wrap:anywhere}
+#quickDialog input{width:100%;padding:12px;border:1px solid #aeb8a9;border-radius:8px}
+#quickDialog figure{margin:0;text-align:center}
+#quickDialog figure img{width:100%;height:min(46vh,410px);object-fit:contain;background:#172b20;border-radius:10px}
+#quickDialog figcaption{font-weight:600;margin:8px 0}
+#quickDialog .arrows{display:flex;align-items:center;justify-content:space-between}
+#quickDialog .arrows button{width:48px;height:44px;background:#163e32;color:white;border:0;border-radius:9px;font-size:22px}
+@media(min-width:1151px){
+ #moreLinks:not(.expanded) #extraItems{display:none}
+ #navigation{gap:clamp(8px,1vw,18px)}
+}
+@media(max-width:1150px){
+ #navigation.open{left:auto;right:8px;width:min(360px,calc(100vw - 16px));background:#fcf8ed;border-radius:0 0 16px 16px;padding:12px 20px 20px;overscroll-behavior:contain}
+ #navigation.open>*{flex:none}
+ #navigation.open>a{color:#193e33;font-weight:600;font-size:15px;white-space:normal;padding:10px;border-bottom:1px solid #163e3217}
+ #navigation.open>a.nav-reserve{color:white;margin:8px 0}
+ #moreLinks .moreToggle{display:none}
+ #extraItems{position:static;width:auto;box-shadow:none;padding:0}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Přejít na obsah</a>
 <header class="site-header" id="top"><div class="nav-wrap">
 <a class="brand" href="#top" aria-label="Moje masáže"><span class="brand-icon">❁</span><span><strong>DOTYK <i>&</i> KLID</strong><small data-t="brandTag">MASÁŽE PRO TĚLO I SMYSLY</small></span></a>
 <nav id="navigation" class="nav-links" aria-label="Hlavní navigace">
-<a href="#sluzby" data-t="navServices">Masáže</a><a href="#cenik" data-t="navPricing">Ceník a balíčky</a><a href="#o-mne" data-t="navAbout">Kdo jsem</a><a href="#prubeh" data-t="navProcess">Jak to probíhá</a><a href="#poukazy" data-t="navGifts">Dárkové poukazy</a><a href="#kontakt" data-t="navContact">Kontakt</a>
-<a class="nav-reserve" href="#rezervace" data-t="navBook">Rezervovat masáž</a></nav>
+<a href="#sluzby" data-t="navServices">Masáže</a><a href="#cenik" data-t="navPricing">Ceník a balíčky</a><a href="#o-mne" data-t="navAbout">Kdo jsem</a><a href="#prubeh" data-t="navProcess">Jak to probíhá</a><a href="#poukazy" data-t="navGifts">Dárkové poukazy</a>
+<a class="nav-reserve" href="#rezervace" data-t="navBook">Rezervovat masáž</a><div id="moreLinks">
+<button type="button" class="moreToggle" aria-expanded="false" aria-controls="extraItems" data-quick="0">Další</button>
+<div id="extraItems">
+<button type="button" data-quick="1" data-open="gallery">Galerie</button>
+<button type="button" data-quick="2" data-open="teams">Komunita, týmy a klienti</button>
+<button type="button" class="quickAction" data-quick="3" data-open="card">Vizitka</button>
+<button type="button" class="quickAction shareAction" data-quick="4" data-open="share">Sdílej web</button>
+<a class="quickAction contactAction" href="#kontakt" data-t="navContact">Kontakt</a>
+</div></div>
+</nav>
 <div class="nav-actions"><div id="languages">
 <select id="langPicker" aria-label="Language" hidden><option value="cs">CZ</option><option value="sk">SK</option><option value="en">EN</option><option value="es">ES</option></select>
 <details><summary aria-label="Jazyk / Language"></summary>
@@ -190,6 +235,88 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
  });
  list.addEventListener('keydown',e=>{if(e.key==='Escape'){list.open=false;head.focus()}});
  for(const type of ['click','focusin'])document.addEventListener(type,e=>{if(!root.contains(e.target))list.open=false});
+})();
+</script>
+<dialog id="quickDialog" aria-labelledby="quickHeading">
+<button type="button" class="quickClose" aria-label="Zavřít">×</button>
+<h2 id="quickHeading"></h2><div id="quickContent"></div>
+</dialog>
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const more=byId('moreLinks'),trigger=more.querySelector('.moreToggle'),nav=byId('navigation'),burger=byId('menuToggle');
+ const dialog=byId('quickDialog'),body=byId('quickContent'),close=dialog.querySelector('.quickClose');
+ const labels={
+ cs:['Další','Galerie','Komunita, týmy a klienti','Vizitka','Sdílej web','Zavřít','Předchozí','Další','Domlouváte masáže pro skupinu nebo hledáte dárek pro svůj tým či klienty? Napište mi počet osob, místo a preferovaný termín. Společně probereme možnosti.','Napsat zprávu','Uložit do kontaktů','Kopírovat odkaz','Odkaz zkopírován','Označený odkaz zkopírujte ručně.','Fotografie zatím nejsou k dispozici.','Moje masáže'],
+ sk:['Ďalšie','Galéria','Komunita, tímy a klienti','Vizitka','Zdieľať web','Zavrieť','Predchádzajúca','Ďalšia','Plánujete masáže pre skupinu alebo hľadáte darček pre tím či klientov? Napíšte mi počet osôb, miesto a termín. Spoločne preberieme možnosti.','Napísať správu','Uložiť do kontaktov','Kopírovať odkaz','Odkaz skopírovaný','Označený odkaz skopírujte ručne.','Fotografie zatiaľ nie sú k dispozícii.','Moje masáže'],
+ en:['More','Gallery','Community, teams and clients','Contact card','Share website','Close','Previous','Next','Planning massages for a group or looking for a gift for your team or clients? Send me the group size, location and preferred date so we can discuss the options.','Send an enquiry','Save to contacts','Copy link','Link copied','Copy the selected link manually.','No photos available yet.','My Massages'],
+ es:['Más','Galería','Comunidad, equipos y clientes','Tarjeta de contacto','Compartir web','Cerrar','Anterior','Siguiente','¿Organizas masajes para un grupo o buscas un regalo para tu equipo o tus clientes? Dime cuántas personas son, el lugar y la fecha que prefieres para que veamos las opciones.','Escribirme','Guardar contacto','Copiar enlace','Enlace copiado','Copia el enlace seleccionado.','Aún no hay fotos disponibles.','Mis masajes']
+ };
+ let lang,L;
+ function translate(){
+  lang=document.documentElement.lang;L=labels[lang]||labels.cs;
+  more.querySelectorAll('[data-quick]').forEach(x=>x.textContent=L[x.dataset.quick]);
+  close.setAttribute('aria-label',L[5]);
+ }
+ translate();new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ function expand(open){more.classList.toggle('expanded',open);trigger.setAttribute('aria-expanded',String(open))}
+ trigger.onclick=()=>expand(!more.classList.contains('expanded'));
+ document.addEventListener('click',e=>{if(!more.contains(e.target)||e.target.closest('a'))expand(false)});
+ document.addEventListener('focusin',e=>{if(!more.contains(e.target))expand(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.classList.contains('expanded')){expand(false);trigger.focus()}});
+ close.onclick=()=>dialog.close();
+ dialog.onclose=()=>{dialog.onkeydown=null;(trigger.offsetWidth?trigger:burger).focus({preventScroll:true})};
+ function show(title,html){
+  byId('quickHeading').textContent=title;body.innerHTML=html;dialog.showModal();dialog.scrollTop=0;close.focus();
+ }
+ function gallery(){
+  const imgs=[...document.querySelectorAll('.service-card img')];
+  if(!imgs.length)return show(L[1],L[14]);
+  show(L[1],'<figure><img><figcaption aria-live="polite"></figcaption></figure><div class="arrows"><button>←</button><span></span><button>→</button></div>');
+  const photo=body.querySelector('img'),buttons=body.querySelectorAll('button');
+  let i=0;
+  function move(delta){
+   i=(i+delta+imgs.length)%imgs.length;photo.src=imgs[i].src;
+   photo.alt=imgs[i].closest('article').querySelector('h3').textContent;
+   body.querySelector('figcaption').textContent=photo.alt;
+   body.querySelector('span').textContent=(i+1)+' / '+imgs.length;
+  }
+  buttons.forEach((b,j)=>{b.setAttribute('aria-label',L[6+j]);b.onclick=()=>move(j?1:-1)});
+  dialog.onkeydown=e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};
+  move(0);
+ }
+ function teams(){
+  show(L[2],'<p>'+L[8]+'</p><a class="quickPrimary" href="#kontaktni-formular">'+L[9]+'</a>');
+  body.querySelector('a').onclick=()=>{
+   dialog.close();
+   const form=byId('messageForm');
+   if(!form.elements.message.value.trim()&&form.elements.subject.selectedIndex===0)form.elements.subject.value='Jiný dotaz';
+  };
+ }
+ const base='https://moje-masaze.jirijanousek.cz/';
+ function card(){
+  show(L[3],'<strong>Jiří Janoušek · '+L[15]+'</strong><p>Márova 8, Praha 5</p><p><a href="tel:+420777796148">+420 777 796 148</a><br><a href="mailto:info@jirijanousek.cz">info@jirijanousek.cz</a></p><a class="quickPrimary" download="Jiri-Janousek-Masaze.vcf">'+L[10]+'</a>');
+  const data=['BEGIN:VCARD','VERSION:3.0','N:Janoušek;Jiří;;;','FN:Jiří Janoušek','ORG:Moje masáže','TEL;TYPE=CELL:+420777796148','EMAIL:info@jirijanousek.cz','ADR;TYPE=WORK:;;Márova 8;Praha 5;;;Česko','URL:'+base,'END:VCARD',''].join('\r\n');
+  const url=URL.createObjectURL(new Blob([data],{type:'text/vcard;charset=utf-8'}));
+  body.querySelector('[download]').href=url;
+  dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+ }
+ async function share(){
+  const url=base+(lang==='cs'?'':'?lang='+encodeURIComponent(lang));
+  if(navigator.share){
+   try{await navigator.share({title:document.title,url});return}catch(err){if(err.name==='AbortError')return}
+  }
+  show(L[4],'<input readonly aria-label="URL"><button class="quickPrimary">'+L[11]+'</button><p role="status"></p>');
+  const input=body.querySelector('input'),status=body.querySelector('p');input.value=url;
+  body.querySelector('button').onclick=async()=>{
+   try{await navigator.clipboard.writeText(url);status.textContent=L[12]}
+   catch{input.focus();input.select();status.textContent=L[13]}
+  };
+ }
+ more.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
+  expand(false);nav.classList.remove('open');burger.setAttribute('aria-expanded','false');
+  ({gallery,teams,card,share})[btn.dataset.open]();
+ });
 })();
 </script>
 </body></html>
