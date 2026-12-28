@@ -1,5 +1,5 @@
 import {qrcodegen} from './vendor/qrcodegen.js';
-import {translations} from './i18n.js?v=4';
+import {translations} from './i18n.js?v=5';
 const $=s=>document.querySelector(s),form=$('#bookingForm'),duration=$('#duration'),quantity=$('#count'),kind=$('#kind'),currency=$('#currency');
 const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#currencyHelp'),submit=$('#sendOrder');
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');

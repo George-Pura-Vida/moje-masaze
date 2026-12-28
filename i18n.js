@@ -1,6 +1,6 @@
-import sk from './i18n-sk.js';
-import en from './i18n-en.js';
-import es from './i18n-es.js';
+import sk from './i18n-sk.js?v=5';
+import en from './i18n-en.js?v=5';
+import es from './i18n-es.js?v=5';
 
 export const groups={
 nav:'brandTag navServices navPricing navAbout navProcess navGifts navContact navBook',
