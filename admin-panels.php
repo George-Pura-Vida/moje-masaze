@@ -105,7 +105,7 @@ $upcoming=$db->query("SELECT id,client_id,buyer_name,focus,duration,kind,confirm
 <nav class="crmnav" aria-label="Správa systému">
  <a href="#dashboard">📊 Přehled</a><a href="#clients">👥 Klienti</a>
  <a href="#calendar">📆 Kalendář</a><a href="#inquiries">✉️ Zprávy <?php if($inboxNew):?>(<?=$inboxNew?>)<?php endif;?></a>
- <a href="#orders">💳 Objednávky a platby</a><a href="#createOrder">+ Objednávka</a><a href="#pricing">Ceny a náklady</a><a href="#appearance">Vzhled</a><a href="#security">🔐 Heslo a zabezpečení</a>
+ <a href="#orders">💳 Objednávky a platby</a><a href="#createOrder">+ Objednávka</a><a href="#pricing">Ceny a náklady</a><a href="#photos">Fotografie</a><a href="#appearance">Vzhled</a><a href="#security">🔐 Heslo a zabezpečení</a>
 </nav>
 <section id="dashboard" class="crmpanel"><h2>Manažerský přehled</h2>
  <p class="crmhint">Příjmy zahrnují pouze objednávky ověřeně uhrazené bankou. EUR a CZK se nesčítají dohromady.</p>

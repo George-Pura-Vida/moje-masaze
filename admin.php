@@ -57,6 +57,12 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    }
    if($action==='check_market'){session_write_close();mm_json(200,mm_check_market((int)($_POST['source']??-1)));}
    if($action==='save_tariff'){mm_update_tariff($_POST);redirect_admin('Ceník i kalkulace byly uloženy.');}
+   if($action==='edit_photo'){
+    $slot=filter_var($_POST['slot']??null,FILTER_VALIDATE_INT);
+    if(!is_int($slot))throw new InvalidArgumentException('Vyberte fotografii.');
+    mm_photo_change($slot,(string)($_POST['mode']??''));
+    redirect_admin('Fotografie byla aktualizována.');
+   }
    if($action==='save_design'){mm_save_design($_POST);redirect_admin('Vzhled webu byl uložen.');}
    if($action==='manual_order'){
     $data=$_POST;

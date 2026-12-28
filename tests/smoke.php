@@ -15,7 +15,10 @@ function delete_tree(string $dir): void {
  @rmdir($dir);
 }
 register_shutdown_function(static function()use($dir){delete_tree($dir);});
-check(mm_price(60,1)===200000,'60-minute price');
+check(mm_price(60,1)===99000 && mm_price(60,2)===188100 && mm_price(60,3)===267300,'CZK 990 public tariff and bundle amounts');
+// Exercise the existing reconciliation fixtures with the former custom price.
+mm_update_tariff(array_merge(array_map('strval',mm_tariff()),['p60'=>'2000','publish'=>'yes']));
+check(mm_price(60,1)===200000,'custom 60-minute price');
 check(mm_price(60,2)===380000,'two 60-minute sessions discounted by 5%');
 check(mm_price(60,3)===540000,'three 60-minute sessions discounted by 10%');
 check(mm_price(180,1)===300000,'180-minute price');

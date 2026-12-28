@@ -4,7 +4,7 @@ if(!defined('MM_FOCUS'))exit;
 function mm_tariff(): array {
   $path=mm_private_dir().'/tariff.json';
   if(!file_exists($path))return [
-    'rev'=>0,'p60'=>2000,'p180'=>3000,'fixed'=>12000,'hours'=>60,
+    'rev'=>0,'p60'=>990,'p180'=>3000,'fixed'=>12000,'hours'=>60,
     'supply'=>80,'gap'=>15,'target'=>650,'fee'=>0,'margin'=>10,
     'c0'=>750,'c1'=>800,'c2'=>990,'c3'=>1250,'c4'=>1150,'date'=>'2026-12-28'
   ];
@@ -192,3 +192,45 @@ function mm_order_buttons(array $order): void {
 <?php elseif($state!=='completed'):?><small>Po zrušení lze objednávku smazat.</small><?php endif;?>
 </div>
 <?php }
+
+function mm_photo_state(int $id): string {
+ if(!isset(mm_images()[$id]))throw new InvalidArgumentException('Neplatná fotografie.');
+ $file=mm_private_dir().'/picture-'.$id.'.txt';
+ return is_file($file)?trim(file_get_contents($file)):'original';
+}
+function mm_photo_url(int $id,bool $mobile=false): string {
+ $v=mm_photo_state($id);
+ if($v==='hidden')return '';
+ if($v==='original'&&$id!==9)return '';
+ return 'photo.php?id='.$id.'&amp;v='.$v.($mobile?'&amp;small=1':'');
+}
+function mm_photo_change(int $id,string $mode): void {
+ $dir=mm_private_dir();
+ $old=mm_photo_state($id);
+ $state=$dir.'/picture-'.$id.'.txt';
+ $rev=bin2hex(random_bytes(10));
+ $tmp=$state.'.'.$rev;
+ if($mode==='upload'){
+  $files=$id===0?['photo'=>'','mobile'=>'-sm']:['photo'=>''];
+  foreach($files as $key=>$suffix){
+   $up=$_FILES[$key]??[];
+   $file=$up['tmp_name']??'';
+   if(($up['error']??1)!==0||!is_uploaded_file($file)||filesize($file)>2097152)throw new InvalidArgumentException('Fotografii se nepodařilo nahrát. Zkuste menší obrázek.');
+   $info=@getimagesize($file);
+   if(!$info||$info[2]!==IMAGETYPE_WEBP||max($info[0],$info[1])>2000||min($info[0],$info[1])<1)throw new InvalidArgumentException('Očekávám platný obrázek WebP.');
+  }
+  foreach($files as $key=>$suffix){
+   if(!move_uploaded_file($_FILES[$key]['tmp_name'],$dir.'/'.$rev.$suffix.'.webp'))throw new RuntimeException();
+  }
+  $mode=$rev;
+ }elseif(!in_array($mode,['original','hidden'],true))throw new InvalidArgumentException('Neplatná akce.');
+ if(file_put_contents($tmp,$mode)!==strlen($mode)||!rename($tmp,$state))throw new RuntimeException();
+ if(preg_match('/^[a-f0-9]{20}$/D',$old)){
+  foreach(['','-sm'] as $suffix)@unlink($dir.'/'.$old.$suffix.'.webp');
+ }
+}
+
+function mm_photo_display(int $id): string {
+ $urls=['https://images.unsplash.com/photo-1519823551278-64ac92734fb1?fm=webp&fit=crop&w=1800&q=80', 'https://images.unsplash.com/photo-1519823551278-64ac92734fb1?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1600334129128-685c5582fd35?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?fm=webp&w=720&q=80&fit=crop', 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?fm=webp&w=720&q=80&fit=crop', 'https://avatars.githubusercontent.com/u/249615689?v=4', 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?fm=webp&w=850&q=80&fit=crop'];
+ return mm_photo_state($id)==='original'&&$id!==9?mm_escape($urls[$id]):mm_photo_url($id);
+}

@@ -87,6 +87,21 @@ mm_num('margin','Cílová marže · %',0,60);
 <button>Vytvořit a odeslat platební údaje</button>
 <p class="muted">Termín následně potvrďte v přehledu objednávek. Zrušení termínu samo nevrací platbu.</p>
 </form></details>
+<details id="photos"><summary>Fotografie · nahrát, vyměnit nebo smazat</summary>
+<p>Vyberte umístění a obrázek JPG, PNG nebo WebP do 25 MB. Před odesláním se zmenší a převede na WebP. Polohu a zvětšení upravíte v části Vzhled.</p>
+<form method="post" id="photoManager" enctype="multipart/form-data">
+<?php mm_hidden('edit_photo');?>
+<div class="gridInputs"><label>Umístění<select name="slot" id="slot">
+<?php foreach(mm_images() as $id=>$name):?>
+<option data-url="<?=mm_photo_display($id)?>" value="<?=$id?>"><?=h($name)?> · <?=match(mm_photo_state($id)){'hidden'=>'bez fotky','original'=>'původní',default=>'vlastní WebP'}?></option>
+<?php endforeach;?></select></label>
+<label>Nová fotografie<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"></label></div>
+<img id="photoPreview" style="display:block;max-width:100%;max-height:290px;border-radius:12px" alt="Náhled fotografie">
+<output id="photoStatus" aria-live="polite"></output>
+<button name="mode" value="upload" disabled>Nahrát a zveřejnit</button>
+<button name="mode" value="hidden" style="background:#943928">Smazat fotografii</button>
+<button name="mode" value="original">Obnovit původní</button>
+</form></details>
 <details id="appearance"><summary>Vzhled webu a kompozice fotografií</summary>
 <form method="post" id="look"><?php mm_hidden('save_design');?>
 <input type="hidden" name="version" value="<?=$design['rev']?>">

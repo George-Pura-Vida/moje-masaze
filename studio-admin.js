@@ -98,9 +98,61 @@
  picker.onchange=selectPhoto;look.oninput=paint;
  look.onreset=()=>setTimeout(()=>{paint();selectPhoto()},0);
  look.onsubmit=e=>{if(!confirm(e.submitter?.name==='restore'?'Vrátit původní vzhled webu?':'Zveřejnit nový vzhled?'))e.preventDefault()};
+ const pm=$('photoManager'),slot=$('slot'),file=$('photoFile'),preview=$('photoPreview'),status=$('photoStatus'),savePhoto=pm.querySelector('[value=upload]');
+ let large,small,serial=0,localURL;
+ function clearPreview(){
+  serial++;large=small=null;savePhoto.disabled=true;file.value='';
+  if(localURL)URL.revokeObjectURL(localURL);
+  const src=slot.selectedOptions[0].dataset.url;
+  preview.style.display=src?'block':'none';
+  if(src)preview.src=src;else preview.removeAttribute('src');
+  status.textContent=src?'Aktuální fotografie':'Bez fotografie';
+ }
+ slot.onchange=clearPreview;
+ $('photos').ontoggle=()=>{if($('photos').open&&!large)clearPreview()};
+ async function convert(image,limit){
+  const scale=Math.min(1,limit/Math.max(image.width,image.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  for(const q of [.84,.73,.60]){
+   const blob=await new Promise(r=>canvas.toBlob(r,'image/webp',q));
+   if(blob?.type==='image/webp'&&blob.size<1500000)return blob;
+  }
+  throw Error();
+ }
+ file.onchange=async()=>{
+  const f=file.files[0];if(!f)return clearPreview();
+  const version=++serial;savePhoto.disabled=true;large=small=null;status.textContent='Převádím do WebP…';
+  let bitmap;
+  try{
+   if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>25*1024*1024)throw Error();
+   bitmap=await createImageBitmap(f);
+   const id=Number(slot.value);
+   const full=await convert(bitmap,id===0?1920:id>=9?1200:960);
+   const mini=id===0?await convert(bitmap,800):null;
+   if(version!==serial)return;
+   large=full;small=mini;
+   if(localURL)URL.revokeObjectURL(localURL);
+   preview.src=localURL=URL.createObjectURL(large);preview.style.display='block';
+   status.textContent='Nový WebP · '+Math.ceil(large.size/1024)+' kB'+(mini?' · mobil '+Math.ceil(mini.size/1024)+' kB':'');
+   savePhoto.disabled=false;
+  }catch{if(version===serial)status.textContent='Převod se nezdařil. Zkuste menší JPG, PNG nebo WebP.'}
+  finally{bitmap?.close()}
+ };
+ pm.addEventListener('formdata',e=>{
+  if(e.formData.get('mode')==='upload'&&large){
+   e.formData.set('photo',large,'foto.webp');
+   if(small)e.formData.set('mobile',small,'mobil.webp');
+  }
+ });
+ pm.onsubmit=e=>{
+  const mode=e.submitter?.value;
+  if(!mode||(mode==='upload'&&!large)||!confirm(({upload:'Zveřejnit novou fotku?',hidden:'Odstranit fotografii z webu a smazat vlastní nahraný soubor?',original:'Smazat vlastní fotku a obnovit původní?'})[mode]))e.preventDefault();
+ };
  function openSection(){
   const id=location.hash.slice(1);
-  if(['pricing','createOrder','appearance'].includes(id)){
+  if(['pricing','createOrder','appearance','photos'].includes(id)){
    $(id).open=true;
    $(id).scrollIntoView();
   }
