@@ -1,9 +1,9 @@
 import {qrcodegen} from './vendor/qrcodegen.js';
-import {translations} from './i18n.js?v=6';
+import {translations} from './i18n.js?v=7';
 const $=s=>document.querySelector(s),form=$('#bookingForm'),duration=$('#duration'),quantity=$('#count'),kind=$('#kind'),currency=$('#currency');
 const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#currencyHelp'),submit=$('#sendOrder');
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');
-const defaultTitle=document.title;
+const seoCs=["Masáže Praha 5 – Stodůlky | Výjezd k vám | Jiří Janoušek","Přijedu za vámi do Stodůlek i Nových Butovic. Masáž zad a šíje, relaxační i sportovní masáže v Praze 5. Dopravu dohodneme předem.","cs_CZ"];
 const original=new Map();document.querySelectorAll('[data-t]').forEach(el=>original.set(el,el.textContent));
 const originalHeading=new Map();for(const key of ['heroTitle','aboutTitle']){const el=document.querySelector('[data-t="'+key+'"]');if(el)originalHeading.set(el,el.innerHTML);}
 const ui={
@@ -43,8 +43,16 @@ function renderLang(){
  form.querySelector('.currency-choice label>span').textContent=t('currencyLabel');
  setSlotNotice($('#date').value?'ready':'initial');
  renderContactLanguage();
- const localTitle={sk:'Masáže u vás doma v Prahe 5',en:'Mobile massage in Prague 5',es:'Masajes a domicilio en Praga 5'}[lang];
- document.title=localTitle ? localTitle+' · Dotyk & klid' : defaultTitle;
+ const meta=lang==='cs'?seoCs:['seoTitle','seoDescription','seoLocale'].map(t);
+ const suffix=lang==='cs'?'':'?lang='+lang;
+ const url=location.origin+'/'+suffix;
+ document.title=meta[0];
+ $('link[rel="canonical"]').href=url;
+ for(const [key,value] of Object.entries({'og:title':meta[0],'og:description':meta[1],'og:locale':meta[2],'og:url':url})){
+  $('meta[property="'+key+'"]').content=value;
+ }
+ $('meta[name="description"]').content=meta[1];
+ $('.detail-back').href='/masaz-zad-a-sije.php'+suffix;
  renderPrice();
 }
 $('#langPicker').addEventListener('change',e=>{
@@ -56,8 +64,14 @@ const menu=$('#navigation'),toggle=$('#menuToggle');
 toggle.addEventListener('click',()=>{const opened=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',String(opened));});
 menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');}});
-document.querySelectorAll('[data-select-duration]').forEach(a=>a.addEventListener('click',()=>{duration.value=a.dataset.selectDuration;refresh();}));
-document.querySelectorAll('[data-select-gift]').forEach(a=>a.addEventListener('click',()=>{kind.value='gift';updateKind();pay.hidden=true;}));
+document.querySelectorAll('[data-select-duration]').forEach(a=>a.addEventListener('click',()=>{duration.value=a.dataset.selectDuration;kind.value='booking';updateKind();refresh();refreshSlots();}));
+document.querySelectorAll('[data-select-gift]').forEach(a=>a.addEventListener('click',()=>{kind.value='gift';updateKind();refreshSlots();pay.hidden=true;}));
+document.querySelectorAll('[data-focus-choice]').forEach(a=>a.addEventListener('click',()=>{
+ $('#focus').value=a.dataset.focusChoice;
+ kind.value='booking';
+ updateKind();refreshSlots();
+ pay.hidden=true;
+}));
 function updateKind(){const gift=kind.value==='gift';$('#placeBox').hidden=gift;$('#place').disabled=gift;$('#recipientBox').hidden=!gift;$('#dateBox').hidden=false;$('#timeBox').hidden=false;$('#date').disabled=false;$('#time').disabled=false;}
 let submittingOrder=false;
 function renderPrice(){
@@ -104,7 +118,7 @@ async function refreshSlots(){
  setSlotNotice('loading');
  for(const opt of select.options)if(opt.value!=='')opt.disabled=true;
  try{
-  const res=await fetch('slots.php?date='+encodeURIComponent(selected)+'&duration='+encodeURIComponent(duration.value),{cache:'no-store'});
+  const res=await fetch('slots.php?date='+encodeURIComponent(selected)+'&duration='+encodeURIComponent(duration.value)+'&place='+(kind.value==='gift'?'studio':$('#place').value),{cache:'no-store'});
   if(!res.ok)throw Error('slots');
   const data=await res.json();if(epoch!==slotsEpoch)return;
   const slots=new Map(data.slots.map(x=>[x.time,Boolean(x.available)]));
@@ -124,6 +138,8 @@ async function refreshSlots(){
 }
 $('#date').addEventListener('change',refreshSlots);
 duration.addEventListener('change',refreshSlots);
+$('#place').addEventListener('change',refreshSlots);
+kind.addEventListener('change',refreshSlots);
 
 const min=new Date();min.setDate(min.getDate()+1);
 $('#date').min=[min.getFullYear(),String(min.getMonth()+1).padStart(2,'0'),String(min.getDate()).padStart(2,'0')].join('-');
@@ -144,12 +160,7 @@ form.addEventListener('submit',async e=>{
  if(!form.checkValidity()){form.reportValidity();notice(t('invalid'),true);return;}
  if(currency.value==='EUR'&&!quote?.eur_enabled){notice(t('eurOff'),true);return;}
  const data=Object.fromEntries(new FormData(form));
- // Keep the location choice in the existing private order note. Vouchers have no location yet.
- if(data.kind==='booking'){
-  const where=data.place==='studio'?'Márova 8 po domluvě':'Výjezd za klientem';
-  data.note=('Místo: '+where+'\n'+(data.note||'')).trim();
- }
- delete data.place;
+ if(data.kind==='gift')data.place='studio';
  data.csrf=$('meta[name="mm-csrf"]').content;data.lang=lang;data.terms=form.elements.terms.checked;data.expected_amount_cents=currency.value==='EUR'?quote?.eur_cents:priceCents();
  submittingOrder=true;submit.disabled=true;notice(t('working'));
  try{

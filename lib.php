@@ -168,6 +168,10 @@ CREATE TABLE IF NOT EXISTS massage_blocks (
   if(!in_array('redeemed_count',$names,true))$db->exec("ALTER TABLE orders ADD COLUMN redeemed_count INTEGER NOT NULL DEFAULT 0");
   if(!in_array('redeemed_at',$names,true))$db->exec("ALTER TABLE orders ADD COLUMN redeemed_at INTEGER");
   if(!in_array('client_id',$names,true))$db->exec("ALTER TABLE orders ADD COLUMN client_id TEXT NOT NULL DEFAULT ''");
+  if(!in_array('visit_place',$names,true)){
+    $db->exec("ALTER TABLE orders ADD COLUMN visit_place TEXT NOT NULL DEFAULT 'studio'");
+    $db->exec("UPDATE orders SET visit_place='visit' WHERE note LIKE 'Místo: Výjezd za klientem%'");
+  }
   require_once __DIR__.'/crm.php';
   mm_crm_migrate($db);
   $db->exec('COMMIT');
@@ -246,7 +250,12 @@ function mm_quote(int $duration,int $quantity,string $currency): array {
  * Public schedule is the local booking ledger, not a Google Calendar live-busy feed.
  * Times are Europe/Prague; buffers between sessions prevent consecutive overlap.
  */
-function mm_slot_interval(string $date,string $time,int $duration): array {
+function mm_place(mixed $value): string {
+ if(!in_array($value,['visit','studio'],true))throw new InvalidArgumentException('Neplatné místo masáže.');
+ return $value;
+}
+function mm_gap(string $place): int {return mm_place($place)==='visit'?60:30;}
+function mm_slot_interval(string $date,string $time,int $duration,string $place='studio'): array {
  $zone=new DateTimeZone('Europe/Prague');
  $day=DateTimeImmutable::createFromFormat('!Y-m-d',$date,$zone);
  if(!$day||$day->format('Y-m-d')!==$date)throw new InvalidArgumentException('Neplatné datum rezervace.');
@@ -254,19 +263,19 @@ function mm_slot_interval(string $date,string $time,int $duration): array {
  if(!in_array($duration,[60,180],true))throw new InvalidArgumentException('Neplatná délka masáže.');
  $start=DateTimeImmutable::createFromFormat('!Y-m-d H:i',$date.' '.$time,$zone);
  if(!$start||$start->format('Y-m-d H:i')!==$date.' '.$time)throw new InvalidArgumentException('Neplatný čas.');
- $end=$start->modify('+'.($duration+30).' minutes');
+ $end=$start->modify('+'.($duration+mm_gap($place)).' minutes');
  $min=$day->setTime(9,0);
  $max=$day->setTime(20,0);
  if($start<$min||$end>$max)throw new InvalidArgumentException('Zvolte čas v rozmezí 9:00–20:00 s rezervou mezi masážemi.');
  if($day>new DateTimeImmutable('+365 days',$zone))throw new InvalidArgumentException('Termín je příliš vzdálený.');
  return [$start->getTimestamp(),$end->getTimestamp()];
 }
-function mm_slot_is_free(string $date,string $time,int $duration,string $ignoreId=''): bool {
- try{[$begin,$end]=mm_slot_interval($date,$time,$duration);}
+function mm_slot_is_free(string $date,string $time,int $duration,string $ignoreId='',string $place='studio'): bool {
+ try{[$begin,$end]=mm_slot_interval($date,$time,$duration,$place);}
  catch(InvalidArgumentException $e){return false;}
  $db=mm_db();
- $q=$db->prepare("SELECT id,status,created_at,duration,preferred_date,preferred_time,confirmed_date,confirmed_time,appointment_status
-  FROM orders WHERE (preferred_date=? OR confirmed_date=?) AND appointment_status NOT IN ('cancelled','completed')");
+ $q=$db->prepare("SELECT id,status,created_at,visit_place,duration,preferred_date,preferred_time,confirmed_date,confirmed_time,appointment_status
+  FROM orders WHERE (preferred_date=? OR confirmed_date=?) AND appointment_status!='cancelled' AND (appointment_status!='completed' OR visit_place='visit')");
  $q->execute([$date,$date]);
  $now=time();
  foreach($q->fetchAll() as $o){
@@ -280,7 +289,7 @@ function mm_slot_is_free(string $date,string $time,int $duration,string $ignoreI
    $otherDate=$o['preferred_date'];$otherTime=$o['preferred_time'];
   }
   if($otherDate!==$date||$otherTime==='')continue;
-  try{[$otherBegin,$otherEnd]=mm_slot_interval($otherDate,$otherTime,(int)$o['duration']);}
+  try{[$otherBegin,$otherEnd]=mm_slot_interval($otherDate,$otherTime,(int)$o['duration'],$o['visit_place']);}
   catch(InvalidArgumentException $e){continue;}
   if($begin<$otherEnd && $end>$otherBegin)return false;
  }
@@ -292,7 +301,7 @@ function mm_slot_is_free(string $date,string $time,int $duration,string $ignoreI
  }
  return true;
 }
-function mm_slot_list(string $date,int $duration): array {
+function mm_slot_list(string $date,int $duration,string $place='studio'): array {
  $zone=new DateTimeZone('Europe/Prague');
  $day=DateTimeImmutable::createFromFormat('!Y-m-d',$date,$zone);
  if(!$day||$day->format('Y-m-d')!==$date||$day<new DateTimeImmutable('today',$zone)||$day>new DateTimeImmutable('+365 days',$zone))throw new InvalidArgumentException('Vyberte datum během příštích 12 měsíců.');
@@ -304,8 +313,8 @@ function mm_slot_list(string $date,int $duration): array {
  foreach(range(9,19) as $hour){
   $time=sprintf('%02d:00',$hour);
   [$begin,$end]=[null,null];
-  try{[$begin,$end]=mm_slot_interval($date,$time,$duration);}catch(InvalidArgumentException $e){continue;}
-  $out[]=['time'=>$time,'available'=>($begin>$now->getTimestamp()+3600)&&mm_slot_is_free($date,$time,$duration)&&!mm_google_overlaps($externalBusy,$begin,$end)];
+  try{[$begin,$end]=mm_slot_interval($date,$time,$duration,$place);}catch(InvalidArgumentException $e){continue;}
+  $out[]=['time'=>$time,'available'=>($begin>$now->getTimestamp()+3600)&&mm_slot_is_free($date,$time,$duration,'',$place)&&!mm_google_overlaps($externalBusy,$begin,$end)];
  }
  return $out;
 }
@@ -389,6 +398,7 @@ function mm_create_order(array $in,string $ip): array {
   $phone=mm_text($in['phone']??null,25,true,'Telefon');
   if(!preg_match('/\A[0-9+()\s\-]{7,25}\z/D',$phone))throw new InvalidArgumentException('Zadejte platné telefonní číslo.');
   $recipient=mm_text($in['recipient']??'',120,false,'Jméno obdarovaného');
+  $place=mm_place($in['place']??'studio');
   $note=mm_text($in['note']??'',650,false,'Poznámka');
   $prefDate=mm_text($in['date']??'',10,false,'Preferovaný termín');
   $prefTime=mm_text($in['time']??'',5,false,'Preferovaná hodina');
@@ -401,20 +411,20 @@ function mm_create_order(array $in,string $ip): array {
   $lang=$in['lang']??'cs';if(!in_array($lang,['cs','sk','en','es'],true))$lang='cs';
   $db=mm_db();$id=bin2hex(random_bytes(12));$token=bin2hex(random_bytes(24));
   if($prefDate!==''&&$prefTime!==''){
-    if(!mm_slot_is_free($prefDate,$prefTime,$duration))throw new InvalidArgumentException('Vybraný čas již není volný. Zvolte prosím jiný.');
+    if(!mm_slot_is_free($prefDate,$prefTime,$duration,'',$place))throw new InvalidArgumentException('Vybraný čas již není volný. Zvolte prosím jiný.');
     require_once __DIR__.'/google-calendar-lib.php';
-    if(!mm_google_slot_free($prefDate,$prefTime,$duration))throw new InvalidArgumentException('Vybraný čas je obsazený ve vašem Google Kalendáři.');
+    if(!mm_google_slot_free($prefDate,$prefTime,$duration,$place))throw new InvalidArgumentException('Vybraný čas je obsazený ve vašem Google Kalendáři.');
   }
   mm_rate_limit('order:'.$ip);
   $db->exec('BEGIN IMMEDIATE');
   try {
   $clientId=mm_crm_upsert_client($db,$name,$email,$phone,time());
-  if($prefDate!==''&&$prefTime!==''&&!mm_slot_is_free($prefDate,$prefTime,$duration))throw new InvalidArgumentException('Vybraný čas právě obsadil jiný klient. Vyberte další termín.');
+  if($prefDate!==''&&$prefTime!==''&&!mm_slot_is_free($prefDate,$prefTime,$duration,'',$place))throw new InvalidArgumentException('Vybraný čas právě obsadil jiný klient. Vyberte další termín.');
   for($i=0;$i<20;$i++){
     $vs='57'.(string)random_int(10000000,99999999);
     try{
-      $q=$db->prepare("INSERT INTO orders (id,token,vs,kind,focus,duration,quantity,amount_cents,currency,fx_rate,bank_iban,bank_bic,buyer_name,email,phone,recipient,preferred_date,preferred_time,note,lang,created_at,client_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-      $q->execute([$id,$token,$vs,$kind,$focus,$duration,$quantity,$amount,$currency,$quote['fx_rate'],$quote['iban'],$quote['bic'],$name,$email,$phone,$recipient,$prefDate,$prefTime,$note,$lang,time(),$clientId]);
+      $q=$db->prepare("INSERT INTO orders (id,token,vs,kind,focus,duration,quantity,amount_cents,currency,fx_rate,bank_iban,bank_bic,buyer_name,email,phone,recipient,preferred_date,preferred_time,note,lang,created_at,client_id,visit_place) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+      $q->execute([$id,$token,$vs,$kind,$focus,$duration,$quantity,$amount,$currency,$quote['fx_rate'],$quote['iban'],$quote['bic'],$name,$email,$phone,$recipient,$prefDate,$prefTime,$note,$lang,time(),$clientId,$place]);
       break;
     }catch(PDOException $e){
       if(str_contains($e->getMessage(),'UNIQUE constraint failed: orders.vs')&&$i<19)continue;
@@ -501,6 +511,7 @@ function mm_mail_template(array $o,string $kind): array {
   if($admin){$fields['Klient']=$o['buyer_name'];$fields['E-mail']=$o['email'];$fields['Telefon']=$o['phone'];}
   if($gift&&$o['recipient']!=='')$fields['Pro koho']=$o['recipient'];
   if(!$gift&&$o['preferred_date']!=='')$fields['Preferovaný termín']=$o['preferred_date'].' '.$o['preferred_time'];
+  if($admin&&!$gift)$fields['Místo']=($o['visit_place']??'studio')==='visit'?'Výjezd po Praze (+60 min)':'Márova 8';
   if($admin&&$o['note']!=='')$fields['Poznámka']=$o['note'];
   if($L!==null && !$admin){
     $translated=[];foreach($fields as $label=>$value)$translated[$L['fields'][$label]??$label]=$value;
@@ -599,10 +610,11 @@ function mm_admin_update(string $id,string $action,array $data): array {
  if(!$o)throw new InvalidArgumentException('Objednávka nenalezena.');
  $transaction=in_array($action,['confirm','schedule_gift'],true);
  if($transaction){
+  $place=mm_place($data['visit_place']??$o['visit_place']);
   $newDate=(string)($data['confirmed_date']??'');$newTime=(string)($data['confirmed_time']??'');
   if($newDate!==''&&$newTime!==''&&($newDate!==$o['confirmed_date']||$newTime!==$o['confirmed_time'])){
     require_once __DIR__.'/google-calendar-lib.php';
-    if(!mm_google_slot_free($newDate,$newTime,(int)$o['duration']))throw new InvalidArgumentException('Termín je obsazený v Google Kalendáři.');
+    if(!mm_google_slot_free($newDate,$newTime,(int)$o['duration'],$place))throw new InvalidArgumentException('Termín je obsazený v Google Kalendáři.');
   }
   $db->exec('BEGIN IMMEDIATE');
  }
@@ -621,9 +633,9 @@ function mm_admin_update(string $id,string $action,array $data): array {
   $dateObj=DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('Europe/Prague'));
   if(!$dateObj||$dateObj->format('Y-m-d')!==$date||$dateObj<(new DateTimeImmutable('today',new DateTimeZone('Europe/Prague'))))throw new InvalidArgumentException('Datum musí být dnes nebo později.');
   if(!preg_match('/\A(?:0[7-9]|1[0-9]|2[01]):(?:00|15|30|45)\z/D',$time))throw new InvalidArgumentException('Neplatný čas.');
-  if(!mm_slot_is_free($date,$time,(int)$o['duration'],$id))throw new InvalidArgumentException('Termín koliduje s jinou masáží nebo blokací kalendáře.');
-  $update=$db->prepare("UPDATE orders SET appointment_status='confirmed',confirmed_date=?,confirmed_time=? WHERE id=? AND kind=?");
-  $update->execute([$date,$time,$id,$expectedKind]);
+  if(!mm_slot_is_free($date,$time,(int)$o['duration'],$id,$place))throw new InvalidArgumentException('Termín koliduje s jinou masáží nebo blokací kalendáře.');
+  $update=$db->prepare("UPDATE orders SET appointment_status='confirmed',confirmed_date=?,confirmed_time=?,visit_place=? WHERE id=? AND kind=?");
+  $update->execute([$date,$time,$place,$id,$expectedKind]);
  }elseif($action==='cancel'||$action==='complete'){
   if($o['kind']!=='booking'&&($action!=='cancel'||($o['status']==='paid'&&$o['appointment_status']!=='confirmed')))throw new InvalidArgumentException('Nevhodná akce.');
   $update=$db->prepare("UPDATE orders SET appointment_status=? WHERE id=? AND appointment_status NOT IN ('cancelled','completed')");

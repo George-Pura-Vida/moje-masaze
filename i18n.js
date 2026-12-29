@@ -1,8 +1,9 @@
-import sk from './i18n-sk.js?v=6';
-import en from './i18n-en.js?v=6';
-import es from './i18n-es.js?v=6';
+import sk from './i18n-sk.js?v=7';
+import en from './i18n-en.js?v=7';
+import es from './i18n-es.js?v=7';
 
 export const groups={
+local:'seoTitle seoDescription seoLocale backLink travelShort faqTitle q1 a1 q2 a2 q3 a3 q4 a4 selectCare faqLabel',
 visit:'placeLabel placeVisit placeStudio travelInfo',
 nav:'brandTag navServices navPricing navAbout navProcess navGifts navContact navBook',
 hero:'heroEyebrow heroTitle heroText heroButton heroExplore heroNote benefit1 benefit2 benefit3 benefit4',

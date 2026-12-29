@@ -14,5 +14,5 @@ DirectoryIndex index.php
  RewriteRule ^(?:\.git|\.github|var|private|tests|cron)/ - [F,L,NC]
 </IfModule>
 
-SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.php') && %{QUERY_STRING} =~ /^(lang=(cs|sk|en|es))?$/" !jj_noindex_subweb
-SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/masaz-zad-a-sije.php' || %{REQUEST_URI} == '/robots.txt' || %{REQUEST_URI} == '/sitemap.xml' || %{REQUEST_URI} == '/dotyk-klid-praha-5.jpg') && %{QUERY_STRING} == ''" !jj_noindex_subweb
+SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.php' || %{REQUEST_URI} == '/masaz-zad-a-sije.php') && %{QUERY_STRING} =~ /^(lang=(cs|sk|en|es))?$/" !jj_noindex_subweb
+SetEnvIfExpr "%{HTTP_HOST} == 'moje-masaze.jirijanousek.cz' && (%{REQUEST_URI} == '/robots.txt' || %{REQUEST_URI} == '/sitemap.xml' || %{REQUEST_URI} == '/dotyk-klid-praha-5.jpg') && %{QUERY_STRING} == ''" !jj_noindex_subweb

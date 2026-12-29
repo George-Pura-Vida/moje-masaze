@@ -107,9 +107,9 @@ function mm_google_overlaps(array $busy,int $start,int $end): bool {
  foreach($busy as $b){if($start<(int)$b[1]&&$end>(int)$b[0])return true;}
  return false;
 }
-function mm_google_slot_free(string $date,string $time,int $duration): bool {
+function mm_google_slot_free(string $date,string $time,int $duration,string $place='studio'): bool {
  if(!mm_google_connected())return true;
- [$start,$end]=mm_slot_interval($date,$time,$duration);
+ [$start,$end]=mm_slot_interval($date,$time,$duration,$place);
  return !mm_google_overlaps(mm_google_busy($date),$start,$end);
 }
 function mm_google_event_id(array $o): string {
@@ -127,8 +127,9 @@ function mm_google_sync_order(array $o): string {
   return 'Google event removed';
  }
  $start=new DateTimeImmutable($o['confirmed_date'].' '.$o['confirmed_time'],new DateTimeZone('Europe/Prague'));
- $end=$start->modify('+'.(int)$o['duration'].' minutes');
- $summary='Masáž – '.(string)($o['recipient']?:$o['buyer_name']);
+ $travel=($o['visit_place']??'studio')==='visit';
+ $end=$start->modify('+'.((int)$o['duration']+($travel?60:0)).' minutes');
+ $summary=($travel?'Masáž s výjezdem + 60 min přesun – ':'Masáž – ').(string)($o['recipient']?:$o['buyer_name']);
  $description='Moje masáže · '.(MM_FOCUS[$o['focus']]??$o['focus'])."\n".
    'Klient: '.$o['buyer_name']."\nEmail: ".$o['email']."\nTelefon: ".$o['phone']."\nVS: ".$o['vs']."\nPlatba: ".($o['status']==='paid'?'uhrazeno':'čeká na úhradu');
  $event=[

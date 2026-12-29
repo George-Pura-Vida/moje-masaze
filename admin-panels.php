@@ -15,7 +15,7 @@ $start=new DateTimeImmutable($month.'-01',new DateTimeZone('Europe/Prague'));
 $next=$start->modify('first day of next month');
 $monthPrev=$start->modify('-1 month')->format('Y-m');
 $monthNext=$next->format('Y-m');
-$dates=$db->prepare("SELECT o.id,o.client_id,o.buyer_name,o.kind,o.status,o.appointment_status,o.focus,o.duration,
+$dates=$db->prepare("SELECT o.id,o.client_id,o.buyer_name,o.kind,o.status,o.appointment_status,o.focus,o.duration,o.visit_place,
  COALESCE(NULLIF(o.confirmed_date,''),o.preferred_date) AS visit_date,
  COALESCE(NULLIF(o.confirmed_time,''),o.preferred_time) AS visit_time
  FROM orders o WHERE
@@ -212,6 +212,7 @@ button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:
   <div class="crmday <?=$date===$today?'crmday--today':''?>"><strong><i><?=$week[((int)$start->format('N')+$n-2)%7]?> </i><?=$n?></strong>
    <?php foreach($byDay[$date]??[] as $o):?><a class="crmevent <?=$o['appointment_status']==='confirmed'?'':'crmevent--pending'?>" href="#orders" title="<?=h($o['appointment_status']==='confirmed'?'Potvrzeno':'Předběžně')?>">
     <?=h($o['visit_time']?:'dle domluvy')?> · <?=h($o['buyer_name'])?> · <?=h($o['duration'])?> min
+    <?php if($o['visit_place']==='visit'):?><br>Výjezd · přesun 60 min<?php if($o['visit_time']):?> do <?=h((new DateTimeImmutable($date.' '.$o['visit_time'],new DateTimeZone('Europe/Prague')))->modify('+'.((int)$o['duration']+60).' minutes')->format('H:i'))?><?php endif;endif;?>
    </a><?php endforeach;?>
    <div data-busy="<?=$date?>"><?php foreach($googleDays[$date]??[] as $external):?><span class="crmevent external" title="Google · obsazeno"><?=h($external)?></span><?php endforeach;?></div>
   </div><?php endfor;?></div></div>

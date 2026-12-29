@@ -210,14 +210,14 @@ function h(mixed $s): string {return mm_escape($s);}
 <?php foreach($orders as $o):?>
 <tr><td><strong><?=date('d.m.Y H:i',(int)$o['created_at'])?></strong><p>VS: <?=h($o['vs'])?></p><p><?=h($o['kind']==='gift'?'🎁 Poukaz':'📅 Termín')?></p><?php mm_order_buttons($o);?></td>
 <td><strong><?=h($o['buyer_name'])?></strong><p><a href="mailto:<?=h($o['email'])?>"><?=h($o['email'])?></a></p><p><?=h($o['phone'])?></p><?php if($o['recipient']!==''):?><p>Pro: <?=h($o['recipient'])?></p><?php endif;?></td>
-<td><strong><?=h(MM_FOCUS[$o['focus']]??$o['focus'])?></strong><p><?=h($o['duration'])?> minut × <?=h($o['quantity'])?></p><p><?=h($o['note'])?></p></td>
+<td><strong><?=h(MM_FOCUS[$o['focus']]??$o['focus'])?></strong><p><?=h($o['duration'])?> minut × <?=h($o['quantity'])?></p><p><?=$o['visit_place']==='visit'?'Výjezd po Praze · 60 min na přesun':'Márova 8 · 30 min rezerva'?></p><p><?=h($o['note'])?></p></td>
 <td><strong><?=h(mm_money((int)$o['amount_cents'],$o['currency']))?></strong><span class="tag <?=$o['status']==='pending'?'pending':''?>"><?=h($o['status']==='paid'?'Zaplaceno':($o['appointment_status']==='cancelled'?'Zrušeno':'Čeká na platbu'))?></span><p><?=h($o['currency'])?></p></td>
 <td>
 <?php if($o['kind']==='booking'):?>
 <span class="tag"><?=h(match($o['appointment_status']){'requested'=>'Žádost','confirmed'=>'Potvrzený termín','cancelled'=>'Zrušeno','completed'=>'Dokončeno',default=>'Žádost'})?></span>
 <?php if($o['confirmed_date']!==''):?><p><?=h($o['confirmed_date'])?> <?=h($o['confirmed_time'])?></p><?php endif;?>
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
-<label>Datum<input type="date" name="confirmed_date" value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>" required></label><label>Čas<input type="time" name="confirmed_time" step="900" value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>" required></label><button name="action" value="confirm"><?=$o['appointment_status']==='cancelled'?'Obnovit a potvrdit':'Potvrdit'?></button></form>
+<label>Datum<input type="date" name="confirmed_date" value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>" required></label><label>Čas<input type="time" name="confirmed_time" step="900" value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>" required></label><label>Místo a rezerva po masáži<select name="visit_place"><option value="visit" <?=$o['visit_place']==='visit'?'selected':''?>>Výjezd po Praze (+60 min)</option><option value="studio" <?=$o['visit_place']==='studio'?'selected':''?>>Márova 8 (+30 min)</option></select></label><button name="action" value="confirm"><?=$o['appointment_status']==='cancelled'?'Obnovit a potvrdit':'Potvrdit'?></button></form>
 <?php if(!in_array($o['appointment_status'],['cancelled','completed'],true)):?>
 <form method="post"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>"><button name="action" value="complete">Dokončit</button></form>
 <?php endif;?>
@@ -230,7 +230,7 @@ function h(mixed $s): string {return mm_escape($s);}
 <form method="post" class="inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><input type="hidden" name="order_id" value="<?=h($o['id'])?>">
 <label>Potvrzený datum<input type="date" name="confirmed_date" required value="<?=h($o['confirmed_date']?:$o['preferred_date'])?>"></label>
 <label>Hodina<input type="time" name="confirmed_time" step="900" required value="<?=h($o['confirmed_time']?:($o['preferred_time']?:'10:00'))?>"></label>
-<button name="action" value="schedule_gift">📅 Potvrdit termín + aktualizovat poukaz</button></form>
+<label>Místo a rezerva po masáži<select name="visit_place"><option value="visit" <?=$o['visit_place']==='visit'?'selected':''?>>Výjezd po Praze (+60 min)</option><option value="studio" <?=$o['visit_place']==='studio'?'selected':''?>>Márova 8 (+30 min)</option></select></label><button name="action" value="schedule_gift">📅 Potvrdit termín + aktualizovat poukaz</button></form>
 <a href="voucher.php?token=<?=h(rawurlencode($o['token']))?>" target="_blank" rel="noopener noreferrer">🎁 Zobrazit / vytisknout poukaz s QR ↗</a>
 <?php endif;?>
 <?php endif;?>
