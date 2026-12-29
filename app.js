@@ -1,12 +1,13 @@
 import {qrcodegen} from './vendor/qrcodegen.js';
-import {translations} from './i18n.js?v=5';
+import {translations} from './i18n.js?v=6';
 const $=s=>document.querySelector(s),form=$('#bookingForm'),duration=$('#duration'),quantity=$('#count'),kind=$('#kind'),currency=$('#currency');
 const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#currencyHelp'),submit=$('#sendOrder');
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');
+const defaultTitle=document.title;
 const original=new Map();document.querySelectorAll('[data-t]').forEach(el=>original.set(el,el.textContent));
 const originalHeading=new Map();for(const key of ['heroTitle','aboutTitle']){const el=document.querySelector('[data-t="'+key+'"]');if(el)originalHeading.set(el,el.innerHTML);}
 const ui={
- cs:{discount:'Úspora {sum} (sleva {percent} %)',notePlaceholder:'Co by vám pomohlo cítit se při masáži dobře?',paid:'Platba potvrzena',created:'Objednávka vytvořena. Termín potvrdíme individuálně.',giftCreated:'Objednávka poukazu vytvořena. Po potvrzené platbě obdržíte poukaz e-mailem.',working:'Vytvářím objednávku…',invalid:'Zkontrolujte povinné údaje.',failed:'Objednávku se nepodařilo vytvořit.',copyOk:'Údaje byly zkopírovány.',copyFail:'Kopírování se nezdařilo.',stillPending:'Banka zatím úhradu nepotvrdila.',paymentConfirmed:'Úhrada byla ověřena bankou.',checkFail:'Stav nyní nelze ověřit.',voucherOpen:'Otevřít a vytisknout poukaz ↗',currencyLabel:'Měna platby',rateText:'Přepočet kurzem ČNB: 1 EUR = {rate} CZK. Cena v EUR je zaokrouhlena na celé euro a potvrdí se při objednávce.',eurOff:'EUR platby zatím nejsou aktivní. Zvolte CZK.',rateMissing:'Kurz EUR nyní není dostupný. Zvolte CZK.',czkHint:'Platba v korunách na účet Fio.'},
+ cs:{discount:'Úspora {sum} (sleva {percent} %)',notePlaceholder:'Například Nové Butovice, raději jemnější tlak',paid:'Platba potvrzena',created:'Objednávka vytvořena. Termín potvrdíme individuálně.',giftCreated:'Objednávka poukazu vytvořena. Po potvrzené platbě obdržíte poukaz e-mailem.',working:'Vytvářím objednávku…',invalid:'Zkontrolujte povinné údaje.',failed:'Objednávku se nepodařilo vytvořit.',copyOk:'Údaje byly zkopírovány.',copyFail:'Kopírování se nezdařilo.',stillPending:'Banka zatím úhradu nepotvrdila.',paymentConfirmed:'Úhrada byla ověřena bankou.',checkFail:'Stav nyní nelze ověřit.',voucherOpen:'Otevřít a vytisknout poukaz ↗',currencyLabel:'Měna platby',rateText:'Přepočet kurzem ČNB: 1 EUR = {rate} CZK. Cena v EUR je zaokrouhlena na celé euro a potvrdí se při objednávce.',eurOff:'EUR platby zatím nejsou aktivní. Zvolte CZK.',rateMissing:'Kurz EUR nyní není dostupný. Zvolte CZK.',czkHint:'Platba v korunách na účet Fio.'},
  sk:{currencyLabel:'Mena platby',rateText:'Prepočet kurzom ČNB: 1 EUR = {rate} CZK. Cena v EUR je zaokrúhlená na celé euro a potvrdí sa pri objednávke.',eurOff:'Platby v EUR zatiaľ nie sú aktívne. Zvoľte CZK.',rateMissing:'Kurz EUR nie je dostupný. Zvoľte CZK.',czkHint:'Platba v CZK na účet Fio.'},
  en:{currencyLabel:'Payment currency',rateText:'CNB reference rate: 1 EUR = {rate} CZK. EUR prices are rounded to whole euros; the final amount is confirmed when ordering.',eurOff:'EUR payments are not activated yet. Please select CZK.',rateMissing:'EUR exchange rate unavailable. Please select CZK.',czkHint:'CZK payment to Fio Bank.'},
  es:{currencyLabel:'Moneda de pago',rateText:'Cambio del banco central checo: 1 EUR = {rate} CZK. EUR se redondea a euros enteros. Importe final al confirmar.',eurOff:'Los pagos en EUR aún no están activos. Selecciona CZK.',rateMissing:'Cambio de EUR no disponible. Selecciona CZK.',czkHint:'Pago en CZK a Fio Bank.'},
@@ -18,10 +19,10 @@ function t(k){return translations[lang]?.[k]||ui[lang]?.[k]||ui.cs[k]||k;}
 function format(cents,ccy='CZK'){return new Intl.NumberFormat(regional[lang],{style:'currency',currency:ccy,minimumFractionDigits:cents%100===0?0:2,maximumFractionDigits:cents%100===0?0:2}).format(cents/100);}
 function priceCents(){const base=Number(duration.dataset['p'+duration.value])*100,n=Number(quantity.value),pct=n===2?95:n===3?90:100;return base*n*pct/100;}
 const contactCopy={
- cs:{eyebrow:'OSOBNÍ KONTAKT',title:'Napište mi. Rád odpovím.',description:'Máte otázku k masážím, volným termínům nebo dárkovým poukazům? Nechte mi zprávu. Odpověď dostanete osobně.',name:'Jméno a příjmení *',email:'E-mail *',phone:'Telefon (nepovinný)',subject:'Předmět zprávy *',subjectMassage:'Dotaz k masáži',subjectBooking:'Termíny a rezervace',subjectGift:'Dárkové poukazy',subjectOther:'Jiný dotaz',message:'Vaše zpráva *',consent:'Souhlasím se zpracováním údajů pouze pro vyřízení dotazu a odpověď.',privacy:'Ochrana osobních údajů',send:'Odeslat zprávu ↗',adminLink:'Administrace',sending:'Odesílám zprávu…',sentTitle:'Zpráva přijata',sent:'Děkuji za zprávu. Potvrzení vám přijde e-mailem.',error:'Zprávu nelze odeslat. Zkuste to prosím znovu.',invalid:'Doplňte povinné údaje.'},
- sk:{eyebrow:'OSOBNÝ KONTAKT',title:'Napíšte mi. Rád odpoviem.',description:'Máte otázky k masážam, termínom alebo poukazom? Pošlite mi správu.',name:'Meno a priezvisko *',email:'E-mail *',phone:'Telefón (voliteľný)',subject:'Predmet správy *',subjectMassage:'Otázka k masáži',subjectBooking:'Termíny a rezervácie',subjectGift:'Darčekové poukazy',subjectOther:'Iná otázka',message:'Vaša správa *',consent:'Súhlasím so spracovaním údajov na vybavenie otázky a odpoveď.',privacy:'Ochrana osobných údajov',send:'Odoslať správu ↗',adminLink:'Administrácia',sending:'Odosielam správu…',sentTitle:'Správa prijatá',sent:'Ďakujem za správu. Potvrdenie vám príde e-mailom.',error:'Správu nemožno odoslať.',invalid:'Doplňte povinné údaje.'},
- en:{eyebrow:'GET IN TOUCH',title:'Have a question? I’m here to help.',description:'Ask about massages, available times or gift vouchers. I will respond personally.',name:'Full name *',email:'Email *',phone:'Phone (optional)',subject:'Message subject *',subjectMassage:'Question about a massage',subjectBooking:'Appointments and reservations',subjectGift:'Gift vouchers',subjectOther:'Other question',message:'Your message *',consent:'I agree to the processing of my details only to answer this enquiry.',privacy:'Privacy policy',send:'Send message ↗',adminLink:'Administration',sending:'Sending your message…',sentTitle:'Message received',sent:'Thank you for your message. You’ll receive a confirmation email.',error:'Unable to send the message.',invalid:'Please complete the required fields.'},
- es:{eyebrow:'CONTACTO PERSONAL',title:'Escríbeme. Estaré encantado de responder.',description:'¿Tienes preguntas sobre masajes, horarios o tarjetas regalo? Envíame un mensaje.',name:'Nombre completo *',email:'Correo electrónico *',phone:'Teléfono (opcional)',subject:'Asunto *',subjectMassage:'Consulta sobre masajes',subjectBooking:'Citas y reservas',subjectGift:'Tarjetas regalo',subjectOther:'Otra consulta',message:'Tu mensaje *',consent:'Acepto el tratamiento de los datos únicamente para responder a mi consulta.',privacy:'Privacidad',send:'Enviar mensaje ↗',adminLink:'Administración',sending:'Enviando mensaje…',sentTitle:'Mensaje recibido',sent:'Gracias por tu mensaje. Recibirás una confirmación por correo electrónico.',error:'No se pudo enviar el mensaje.',invalid:'Completa los campos obligatorios.'},
+ cs:{eyebrow:'OSOBNÍ KONTAKT',title:'Napište mi. Rád odpovím.',description:'Napište mi dotaz nebo soukromou zpětnou vazbu po masáži. Vaši zprávu na webu nezveřejním.',name:'Jméno a příjmení *',email:'E-mail *',phone:'Telefon (nepovinný)',subject:'Předmět zprávy *',subjectMassage:'Dotaz k masáži',subjectBooking:'Termíny a rezervace',subjectGift:'Dárkové poukazy',feedback:'Zpětná vazba po masáži',subjectOther:'Jiný dotaz',message:'Vaše zpráva *',consent:'Souhlasím se zpracováním údajů pouze pro vyřízení dotazu a odpověď.',privacy:'Ochrana osobních údajů',send:'Odeslat zprávu ↗',adminLink:'Administrace',sending:'Odesílám zprávu…',sentTitle:'Zpráva přijata',sent:'Děkuji za zprávu. Potvrzení vám přijde e-mailem.',error:'Zprávu nelze odeslat. Zkuste to prosím znovu.',invalid:'Doplňte povinné údaje.'},
+ sk:{eyebrow:'OSOBNÝ KONTAKT',title:'Napíšte mi. Rád odpoviem.',description:'Máte otázky k masážam, termínom alebo poukazom? Pošlite mi správu.',name:'Meno a priezvisko *',email:'E-mail *',phone:'Telefón (voliteľný)',subject:'Predmet správy *',subjectMassage:'Otázka k masáži',subjectBooking:'Termíny a rezervácie',subjectGift:'Darčekové poukazy',feedback:'Spätná väzba po masáži',subjectOther:'Iná otázka',message:'Vaša správa *',consent:'Súhlasím so spracovaním údajov na vybavenie otázky a odpoveď.',privacy:'Ochrana osobných údajov',send:'Odoslať správu ↗',adminLink:'Administrácia',sending:'Odosielam správu…',sentTitle:'Správa prijatá',sent:'Ďakujem za správu. Potvrdenie vám príde e-mailom.',error:'Správu nemožno odoslať.',invalid:'Doplňte povinné údaje.'},
+ en:{eyebrow:'GET IN TOUCH',title:'Have a question? I’m here to help.',description:'Ask about massages, available times or gift vouchers. I will respond personally.',name:'Full name *',email:'Email *',phone:'Phone (optional)',subject:'Message subject *',subjectMassage:'Question about a massage',subjectBooking:'Appointments and reservations',subjectGift:'Gift vouchers',feedback:'Feedback after your massage',subjectOther:'Other question',message:'Your message *',consent:'I agree to the processing of my details only to answer this enquiry.',privacy:'Privacy policy',send:'Send message ↗',adminLink:'Administration',sending:'Sending your message…',sentTitle:'Message received',sent:'Thank you for your message. You’ll receive a confirmation email.',error:'Unable to send the message.',invalid:'Please complete the required fields.'},
+ es:{eyebrow:'CONTACTO PERSONAL',title:'Escríbeme. Estaré encantado de responder.',description:'¿Tienes preguntas sobre masajes, horarios o tarjetas regalo? Envíame un mensaje.',name:'Nombre completo *',email:'Correo electrónico *',phone:'Teléfono (opcional)',subject:'Asunto *',subjectMassage:'Consulta sobre masajes',subjectBooking:'Citas y reservas',subjectGift:'Tarjetas regalo',feedback:'Comentarios sobre el masaje',subjectOther:'Otra consulta',message:'Tu mensaje *',consent:'Acepto el tratamiento de los datos únicamente para responder a mi consulta.',privacy:'Privacidad',send:'Enviar mensaje ↗',adminLink:'Administración',sending:'Enviando mensaje…',sentTitle:'Mensaje recibido',sent:'Gracias por tu mensaje. Recibirás una confirmación por correo electrónico.',error:'No se pudo enviar el mensaje.',invalid:'Completa los campos obligatorios.'},
 };
 function renderContactLanguage(){
  const messages=contactCopy[lang]||contactCopy.cs;
@@ -42,7 +43,8 @@ function renderLang(){
  form.querySelector('.currency-choice label>span').textContent=t('currencyLabel');
  setSlotNotice($('#date').value?'ready':'initial');
  renderContactLanguage();
- document.title=({cs:'Moje masáže',sk:'Moje masáže',en:'My Massages',es:'Mis masajes'})[lang]+' · Dotyk & klid';
+ const localTitle={sk:'Masáže u vás doma v Prahe 5',en:'Mobile massage in Prague 5',es:'Masajes a domicilio en Praga 5'}[lang];
+ document.title=localTitle ? localTitle+' · Dotyk & klid' : defaultTitle;
  renderPrice();
 }
 $('#langPicker').addEventListener('change',e=>{
@@ -56,7 +58,7 @@ menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.classList.remov
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');}});
 document.querySelectorAll('[data-select-duration]').forEach(a=>a.addEventListener('click',()=>{duration.value=a.dataset.selectDuration;refresh();}));
 document.querySelectorAll('[data-select-gift]').forEach(a=>a.addEventListener('click',()=>{kind.value='gift';updateKind();pay.hidden=true;}));
-function updateKind(){const gift=kind.value==='gift';$('#recipientBox').hidden=!gift;$('#dateBox').hidden=false;$('#timeBox').hidden=false;$('#date').disabled=false;$('#time').disabled=false;}
+function updateKind(){const gift=kind.value==='gift';$('#placeBox').hidden=gift;$('#place').disabled=gift;$('#recipientBox').hidden=!gift;$('#dateBox').hidden=false;$('#timeBox').hidden=false;$('#date').disabled=false;$('#time').disabled=false;}
 let submittingOrder=false;
 function renderPrice(){
  const czk=priceCents(),n=Number(quantity.value),full=(Number(duration.dataset['p'+duration.value])*100)*n;
@@ -141,7 +143,14 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();if(submittingOrder)return;
  if(!form.checkValidity()){form.reportValidity();notice(t('invalid'),true);return;}
  if(currency.value==='EUR'&&!quote?.eur_enabled){notice(t('eurOff'),true);return;}
- const data=Object.fromEntries(new FormData(form));data.csrf=$('meta[name="mm-csrf"]').content;data.lang=lang;data.terms=form.elements.terms.checked;data.expected_amount_cents=currency.value==='EUR'?quote?.eur_cents:priceCents();
+ const data=Object.fromEntries(new FormData(form));
+ // Keep the location choice in the existing private order note. Vouchers have no location yet.
+ if(data.kind==='booking'){
+  const where=data.place==='studio'?'Márova 8 po domluvě':'Výjezd za klientem';
+  data.note=('Místo: '+where+'\n'+(data.note||'')).trim();
+ }
+ delete data.place;
+ data.csrf=$('meta[name="mm-csrf"]').content;data.lang=lang;data.terms=form.elements.terms.checked;data.expected_amount_cents=currency.value==='EUR'?quote?.eur_cents:priceCents();
  submittingOrder=true;submit.disabled=true;notice(t('working'));
  try{
   const response=await fetch('order.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
@@ -203,4 +212,10 @@ if(messageForm&&messageStatus&&messageButton&&messageReceipt){
  });
 }
 
+if(new URLSearchParams(location.search).get('focus')==='back'){
+ $('#focus').value='back';
+ kind.value='booking';
+ duration.value='60';
+ quantity.value='1';
+}
 updateKind();renderLang();refresh();refreshSlots();

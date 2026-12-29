@@ -16,20 +16,51 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1d271d">
-<meta name="description" content="Osobní celostní, relaxační a regenerační masáže. Jiří Janoušek, kvalifikovaný masér. Vstupní konzultace, individuální péče a dárkové poukazy.">
+<meta name="description" content="Přijedu za vámi do Stodůlek a Nových Butovic. Masáž zad a šíje, relaxační i sportovní masáže v Praze 5. Výjezd a případný příplatek domluvíme předem.">
 <meta name="mm-csrf" content="<?=htmlspecialchars($_SESSION['mm_csrf'],ENT_QUOTES,'UTF-8')?>">
-<title>Moje masáže | Dotyk & klid • Jiří Janoušek</title>
+<title>Masáže Praha 5 – Stodůlky | Výjezd k vám | Jiří Janoušek</title>
 <link rel="canonical" href="https://moje-masaze.jirijanousek.cz/">
-<link rel="alternate" hreflang="cs" href="https://moje-masaze.jirijanousek.cz/?lang=cs">
+<link rel="alternate" hreflang="cs" href="https://moje-masaze.jirijanousek.cz/">
 <link rel="alternate" hreflang="sk" href="https://moje-masaze.jirijanousek.cz/?lang=sk">
 <link rel="alternate" hreflang="en" href="https://moje-masaze.jirijanousek.cz/?lang=en">
 <link rel="alternate" hreflang="es" href="https://moje-masaze.jirijanousek.cz/?lang=es">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
-<meta property="og:title" content="Moje masáže | Dotyk & klid">
-<meta property="og:description" content="Celostní, relaxační a regenerační masáže Jiří Janoušek. Objednejte si svůj čas pro klid nebo darujte masážní poukaz.">
+<meta property="og:title" content="Masáže u vás doma | Praha 5 – Stodůlky | Jiří Janoušek">
+<meta property="og:description" content="Přijedu za vámi do Stodůlek a Nových Butovic. Masáž zad a šíje, relaxační i sportovní masáže v Praze 5. Výjezd a případný příplatek domluvíme předem.">
 <meta property="og:url" content="https://moje-masaze.jirijanousek.cz/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Moje masáže – Jiří Janoušek","url":"https://moje-masaze.jirijanousek.cz/","description":"Masérské, rekondiční a regenerační služby. Celostní relaxační masáže a poukazy.","email":"info@jirijanousek.cz","priceRange":"<?=min($p60,$p180)?>–<?=max($p60,$p180)?> CZK","areaServed":{"@type":"City","name":"Praha"}}</script>
+<meta property="og:site_name" content="Dotyk &amp; klid">
+<meta property="og:image" content="https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dotyk &amp; klid – masáže Praha 5. Masážní olej, ručník a lávové kameny.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": "https://moje-masaze.jirijanousek.cz/#maser",
+  "name": "Dotyk & klid – Jiří Janoušek",
+  "url": "https://moje-masaze.jirijanousek.cz/",
+  "image": "https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg",
+  "telephone": "+420777796148",
+  "email": "info@jirijanousek.cz",
+  "description": "Masáže u klienta v Praze 5, ve Stodůlkách a v Nových Butovicích. Na Márově 8 po domluvě. Výjezd a případný příplatek sjednáme předem.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Márova 8",
+    "addressLocality": "Praha 5 – Stodůlky",
+    "postalCode": "155 00",
+    "addressCountry": "CZ"
+  },
+  "areaServed": [
+    "Praha 5",
+    "Stodůlky",
+    "Nové Butovice"
+  ],
+  "priceRange": "<?=min($p60,$p180)?>–<?=max($p60,$p180)?> CZK"
+}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,6 +122,14 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
  #extraItems{position:static;width:auto;box-shadow:none;padding:0}
 }
 </style>
+<style>
+html:lang(cs) .hero h1{font-size:clamp(2rem, min(9.2vw, 4.9rem), 4.9rem);text-wrap:balance}
+.hero-copy,.service-body{min-width:0}
+.service-body{overflow-wrap:anywhere}
+.detail-back{display:inline-block;margin-top:12px;color:#34543e;text-underline-offset:4px;font-size:.88rem;font-weight:600}
+html:not(:lang(cs)) .detail-back,#placeBox[hidden]{display:none}
+.booking-card .travel-info{font-size:.92rem;color:#374639;margin:8px 0 16px}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Přejít na obsah</a>
@@ -133,48 +172,54 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 <img class="hero-image" src="<?=mm_photo_url(0)?>" fetchpriority="high" alt="Úvodní fotografie">
 <?php endif;?>
 </picture><div class="hero-shade"></div>
-<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">SOUKROMÝ PROSTOR PRO REGENERACI</span><h1 data-t="heroTitle">Prostor pro klid.<br>Čas pro sebe.</h1><p data-t="heroText">Celostní masáže, vědomý dotek a individuální péče pro tělo i mysl. V bezpečném prostředí, s respektem k vašim potřebám.</p><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Objednat masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
+<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">PROSTOR PRO KLID. ČAS PRO SEBE.</span><h1 data-t="heroTitle">Masáže u vás doma <br>Praha 5</h1><p data-t="heroText">Přijedu za vámi do Stodůlek i Nových Butovic. Vyberte si relaxační masáž, masáž zad a šíje nebo regeneraci po sportu.</p><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Domluvit masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
 <section class="benefits"><div class="container benefits-grid"><div>❁ <span data-t="benefit1">Individuální přístup</span></div><div>≈ <span data-t="benefit2">Uvolnění napětí</span></div><div>♧ <span data-t="benefit3">Regenerace po sportu</span></div><div>♡ <span data-t="benefit4">Respekt a diskrétnost</span></div></div></section>
-<section id="sluzby" class="section warm"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="servicesEyebrow">VĚDOMÁ PÉČE O TĚLO</span><h2 data-t="servicesTitle">Masáže & služby</h2><p data-t="servicesLead">Každé setkání přizpůsobuji tomu, co právě potřebujete – relaxaci, regeneraci nebo pozornost konkrétní oblasti.</p></div>
+<section id="sluzby" class="section warm"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="servicesEyebrow">VĚDOMÁ PÉČE O TĚLO</span><h2 data-t="servicesTitle">Jakou masáž si vyberete?</h2><p data-t="servicesLead">Každé setkání přizpůsobuji tomu, co právě potřebujete – relaxaci, regeneraci nebo pozornost konkrétní oblasti.</p></div>
 <div class="services-grid">
 <article class="service-card"><?php if(mm_photo_state(1)!=='hidden'):?><img src="<?=mm_photo_display(1)?>" alt="Relaxační masáž" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagRelax">UVOLNĚNÍ</span><h3 data-t="s1">Celostní relaxační masáž</h3><p data-t="s1d">Harmonická masáž zaměřená na celkové zklidnění a hluboký odpočinek.</p></div></article>
-<article class="service-card"><?php if(mm_photo_state(2)!=='hidden'):?><img src="<?=mm_photo_display(2)?>" alt="Lávové kameny a wellness" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagWarm">TEPLO</span><h3 data-t="s2">Lávové kameny</h3><p data-t="s2d">Příjemné teplo a klidné tempo masáže podporující svalové uvolnění.</p></div></article>
+<article class="service-card"><?php if(mm_photo_state(2)!=='hidden'):?><img src="<?=mm_photo_display(2)?>" alt="Lávové kameny a wellness" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagWarm">TEPLO</span><h3 data-t="s2">Masáž lávovými kameny</h3><p data-t="s2d">Příjemné teplo a klidné tempo masáže podporující svalové uvolnění.</p></div></article>
 <article class="service-card"><?php if(mm_photo_state(3)!=='hidden'):?><img src="<?=mm_photo_display(3)?>" alt="Klidné prostředí spa" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagSense">SMYSLY</span><h3 data-t="s3">Smyslová a tantrická relaxace</h3><p data-t="s3d">Vědomý, respektující nesexuální dotek, dech a hluboké zklidnění.</p></div></article>
-<article class="service-card"><?php if(mm_photo_state(4)!=='hidden'):?><img src="<?=mm_photo_display(4)?>" alt="Péče o záda" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagFocus">CÍLENÁ PÉČE</span><h3 data-t="s4">Záda, šíje a svaly</h3><p data-t="s4d">Individuální zaměření na přetížené partie a svalové napětí.</p></div></article>
-<article class="service-card"><?php if(mm_photo_state(5)!=='hidden'):?><img src="<?=mm_photo_display(5)?>" alt="Relaxační péče" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagFocus">CÍLENÁ PÉČE</span><h3 data-t="s5">Hlava a obličej</h3><p data-t="s5d">Jemná relaxace hlavy, spánků a šíje.</p></div></article>
-<article class="service-card"><?php if(mm_photo_state(6)!=='hidden'):?><img src="<?=mm_photo_display(6)?>" alt="Masáž a regenerace" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagSport">SPORT</span><h3 data-t="s6">Nohy a lýtka sportovců</h3><p data-t="s6d">Regenerační péče pro namáhané nohy po sportu a aktivním dni.</p></div></article>
+<article class="service-card"><?php if(mm_photo_state(4)!=='hidden'):?><img src="<?=mm_photo_display(4)?>" alt="Příprava masážního oleje" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagFocus">CÍLENÁ PÉČE</span><h3 data-t="s4">Masáž zad a šíje</h3><p data-t="s4d">Po dni u počítače se zaměříme na záda, ramena a šíji. Sílu tlaku přizpůsobím vašemu přání.</p><a class="detail-back" lang="cs" href="/masaz-zad-a-sije.php">Jak probíhá masáž zad a šíje ↗</a></div></article>
+<article class="service-card"><?php if(mm_photo_state(5)!=='hidden'):?><img src="<?=mm_photo_display(5)?>" alt="Jemná masáž obličeje" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagFocus">CÍLENÁ PÉČE</span><h3 data-t="s5">Masáž hlavy a obličeje</h3><p data-t="s5d">Jemná relaxace hlavy, spánků a šíje.</p></div></article>
+<article class="service-card"><?php if(mm_photo_state(6)!=='hidden'):?><img src="<?=mm_photo_display(6)?>" alt="Masáž a regenerace" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagSport">SPORT</span><h3 data-t="s6">Sportovní masáž nohou a lýtek</h3><p data-t="s6d">Regenerační péče pro namáhané nohy po sportu a aktivním dni.</p></div></article>
 <article class="service-card"><?php if(mm_photo_state(7)!=='hidden'):?><img src="<?=mm_photo_display(7)?>" alt="Horké ručníky a uvolnění" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagWarm">TEPLO</span><h3 data-t="s7">Horké ručníky</h3><p data-t="s7d">Hřejivý relaxační rituál s teplými ručníky.</p></div></article>
 <article class="service-card"><?php if(mm_photo_state(8)!=='hidden'):?><img src="<?=mm_photo_display(8)?>" alt="Terapeutický dotek" loading="lazy"><?php endif;?><div class="service-body"><span class="service-tag" data-t="tagSense">KLID</span><h3 data-t="s8">Terapeutický dotek</h3><p data-t="s8d">Citlivá práce s dotekem a vnímáním těla v rámci nezdravotnické relaxace.</p></div></article>
 </div></div></section>
-<section id="cenik" class="section"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="pricingEyebrow">JASNÉ CENY BEZ PŘEKVAPENÍ</span><h2 data-t="pricingTitle">Ceník & výhodné balíčky</h2><p data-t="pricingLead">Vyberte délku a počet setkání. Konkrétní zaměření domluvíme během konzultace.</p></div><div class="pricing-grid">
+<section id="cenik" class="section"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="pricingEyebrow">JASNÉ CENY BEZ PŘEKVAPENÍ</span><h2 data-t="pricingTitle">Ceník masáží a balíčky</h2><p data-t="pricingLead">Ceny platí za masáž. Výjezd a případný příplatek za dopravu domluvíme předem. Po domluvě můžete přijít i na adresu Márova 8, Praha 5.</p></div><div class="pricing-grid">
 <div class="price-card"><span class="pill" data-t="p1tag">CELOSTNÍ PÉČE</span><h3 data-t="p1title">Celostní masáž</h3><p class="duration">60 min</p><div class="big-price"><?=mm_money($p60*100)?></div><p data-t="p1desc">Individuální masáž podle aktuální potřeby. Vstupní rozhovor je součástí první návštěvy.</p><a href="#rezervace" class="btn btn-dark" data-select-duration="60" data-t="pButton">Vybrat masáž</a></div>
 <div class="price-card featured"><span class="pill" data-t="p2tag">HLOUBKOVÉ UVOLNĚNÍ</span><h3 data-t="p2title">Kompletní masáž</h3><p class="duration">180 min</p><div class="big-price"><?=mm_money($p180*100)?></div><p data-t="p2desc">Tříhodinový prostor pro komplexní masážní péči v pohodovém tempu.</p><a href="#rezervace" class="btn btn-gold" data-select-duration="180" data-t="pButton">Vybrat masáž</a></div>
 </div><div class="bundle"><div><span class="eyebrow" data-t="bundleEyebrow">PRAVIDELNÁ PÉČE</span><h3 data-t="bundleTitle">Čím více péče, tím výhodněji</h3><p data-t="bundleText">Jedna návštěva za standardní cenu, dvě se slevou 5 % a tři se slevou 10 %. Balíček je jednorázový nákup, nikoli automatické předplatné.</p></div><div class="bundle-choices"><span>1× <b data-t="bundleOne">běžná cena</b></span><span>2× <b>−5 %</b></span><span>3× <b>−10 %</b></span></div></div></div></section>
 <section id="o-mne" class="section about-section"><div class="container about-grid"><div class="about-photo"><?php if(mm_photo_state(9)!=='hidden'):?><img src="<?=mm_photo_display(9)?>" alt="Jiří Janoušek – profilová fotografie" loading="lazy"><?php endif;?><div class="photo-caption" data-t="aboutPhotoCaption">Jiří Janoušek • osobní přístup</div></div><div><span class="eyebrow" data-t="aboutEyebrow">O MNĚ</span><h2 data-t="aboutTitle">Jsem Jiří Janoušek.<br>Masáže dělám s respektem.</h2><p data-t="aboutP1">Jsem kvalifikovaný masér s aktivním oprávněním pro masérské, rekondiční a regenerační služby. Celostní masážní praxi rozvíjím od roku 2024.</p><p data-t="aboutP2">Věřím, že dobrá masáž začíná nasloucháním. Každý člověk přichází s jinou zkušeností, potřebami a očekáváním. Proto nejprve mluvíme, teprve potom volíme vhodný postup.</p><div class="verified"><span>✓</span><div><strong data-t="verifiedTitle">Ověřitelné živnostenské oprávnění</strong><p data-t="verifiedText">Masérské, rekondiční a regenerační služby • vázaná živnost • vznik oprávnění 1. 12. 2022 • IČO 13798804</p><a href="https://ares.gov.cz/ekonomicke-subjekty" target="_blank" rel="noopener noreferrer" data-t="registry">Ověřit v ARES ↗</a></div></div></div></div></section>
 <section id="prubeh" class="section warm"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="stepsEyebrow">JAK TO PROBÍHÁ</span><h2 data-t="stepsTitle">Začínáme rozhovorem</h2><p data-t="stepsLead">Vstupní konzultace je součástí první návštěvy. Během dalších setkání vždy krátce probereme aktuální potřeby.</p></div><div class="steps"><article><em>01</em><h3 data-t="step1">Krátká vstupní konzultace</h3><p data-t="step1d">Probereme pohybovou zátěž, každodenní návyky, pohodlí při masáži a oblasti, na které se chcete zaměřit.</p></article><article><em>02</em><h3 data-t="step2">Péče na míru</h3><p data-t="step2d">Například záda po dlouhém sezení, šíji při napětí nebo lýtka a nohy u sportovců. Vždy s vaším souhlasem.</p></article><article><em>03</em><h3 data-t="step3">Uvolnění a další plán</h3><p data-t="step3d">Po masáži probereme, jak se cítíte a zda dává smysl pravidelná regenerační péče.</p></article></div><p class="health-note" data-t="healthNote">Masáže jsou relaxační a regenerační služby. Nejde o lékařské vyšetření, fyzioterapii ani léčbu. Při akutních zdravotních obtížích se nejprve poraďte s lékařem.</p></div></section>
 <section id="poukazy" class="gift-banner"><div class="container gift-inner"><div><span class="eyebrow light" data-t="giftEyebrow">DARUJTE CHVÍLI KLIDU</span><h2 data-t="giftTitle">Dárkový poukaz, který potěší.</h2><p data-t="giftText">Vyberte masáž nebo výhodný balíček, vyplňte své údaje a získejte QR platbu. Po ověřeném připsání platby obdržíte poukaz e-mailem.</p><a class="btn btn-gold" href="#rezervace" data-select-gift="yes" data-t="giftButton">Koupit dárkový poukaz ↗</a></div><div class="gift-mark">❁<small>MOJE MASÁŽE</small></div></div></section>
-<section id="rezervace" class="section booking-section"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="bookEyebrow">VAŠE CHVÍLE KLIDU</span><h2 data-t="bookTitle">Rezervace & objednávka poukazu</h2><p data-t="bookLead">Vyplňte jednoduchý formulář. Zobrazíme přesnou cenu, platební QR kód a další postup.</p></div><div class="booking-grid">
+<section id="rezervace" class="section booking-section"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="bookEyebrow">VAŠE CHVÍLE KLIDU</span><h2 data-t="bookTitle">Rezervace & objednávka poukazu</h2><p data-t="bookLead">Vyberte si místo, délku masáže a termín nebo darujte poukaz. Čas a místo vám potvrdím osobně.</p></div><div class="booking-grid">
 <form id="bookingForm" class="booking-card" novalidate><h3 data-t="choose">Vyberte si svoji péči</h3>
 <div class="fields two"><label><span data-t="orderType">Typ objednávky</span><select name="kind" id="kind"><option value="booking" data-t="typeBooking">Rezervace termínu</option><option value="gift" data-t="typeGift">Dárkový poukaz</option></select></label><label><span data-t="massageFocus">Zaměření masáže</span><select name="focus" id="focus"><option value="sport" data-t="focusSport">Sportovní / nohy a lýtka</option><option value="back" data-t="focusBack">Záda, šíje a svaly</option><option value="stones" data-t="focusStones">Lávové kameny</option><option value="towels" data-t="focusTowels">Horké ručníky</option><option value="head" data-t="focusHead">Hlava a obličej</option><option value="touch" data-t="focusTouch">Terapeutický dotek</option><option value="sensual" data-t="focusSensual">Smyslová / tantrická relaxace</option><option value="holistic" data-t="focusHolistic">Celostní relaxační</option></select></label></div>
 <div class="fields two"><label><span data-t="duration">Délka jedné masáže</span><select name="duration" id="duration" data-p60="<?=$p60?>" data-p180="<?=$p180?>"><option value="60" data-t="duration60">60 minut • <?=mm_money($p60*100)?></option><option value="180" data-t="duration180">180 minut • <?=mm_money($p180*100)?></option></select></label><label><span data-t="count">Počet masáží v balíčku</span><select name="count" id="count"><option value="1" data-t="count1">1 masáž • standardní cena</option><option value="2" data-t="count2">2 masáže • sleva 5 %</option><option value="3" data-t="count3">3 masáže • sleva 10 %</option></select></label></div>
 <div class="currency-choice"><label for="currency"><span data-t="currencyLabel">Měna platby</span><select id="currency" name="currency" aria-describedby="currencyHelp"><option value="CZK">🇨🇿 CZK · česká koruna</option><option value="EUR">🇪🇺 EUR · euro</option></select></label><p id="currencyHelp" role="status" aria-live="polite">Cena v EUR se přepočítává podle kurzu ČNB a zaokrouhluje na celá eura.</p></div>
-<div class="price-summary"><span data-t="totalPrice">Celková cena</span><strong id="total"><?=mm_money($p60*100)?></strong><small id="discountInfo"></small></div>
+<label id="placeBox"><span data-t="placeLabel">Místo masáže</span>
+<select name="place" id="place">
+<option value="visit" data-t="placeVisit">U mě doma – výjezd maséra</option>
+<option value="studio" data-t="placeStudio">Márova 8 po domluvě</option>
+</select></label>
+<p class="travel-info" data-t="travelInfo">Výjezd a případný příplatek domluvíme předem. QR platba zahrnuje jen masáže. Do poznámky stačí napsat čtvrť.</p>
+<div class="price-summary"><span data-t="totalPrice">Cena masáží</span><strong id="total"><?=mm_money($p60*100)?></strong><small id="discountInfo"></small></div>
 <h3 data-t="contactDetails">Kontaktní údaje</h3><div class="fields two"><label><span data-t="name">Jméno a příjmení *</span><input name="name" id="name" type="text" maxlength="100" required autocomplete="name"></label><label><span data-t="email">E-mail *</span><input name="email" id="email" type="email" maxlength="254" required autocomplete="email"></label></div><div class="fields two"><label><span data-t="phone">Telefon *</span><input name="phone" type="tel" maxlength="25" required autocomplete="tel" placeholder="+420"></label><label id="recipientBox" hidden><span data-t="recipient">Jméno obdarovaného (nepovinné)</span><input name="recipient" type="text" maxlength="100"></label><label id="dateBox"><span data-t="prefDate">Preferovaný termín</span><input name="date" id="date" type="date" aria-describedby="slotNotice" autocomplete="off"></label></div>
 <label id="timeBox"><span data-t="prefTime">Preferovaná hodina</span><select name="time" id="time"><option value="" data-t="timeAny">Dle domluvy</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option></select></label>
 <p id="slotNotice" class="booking-availability" aria-live="polite">Datum a hodinu můžete zvolit již nyní. Souhlas je potřeba až při odeslání objednávky.</p>
-<label><span data-t="note">Poznámka nebo přání (nepovinné)</span><textarea name="note" maxlength="600" rows="3" data-ph="notePlaceholder" placeholder="Co by vám pomohlo cítit se při masáži dobře?"></textarea></label><p class="form-hint" data-t="noMedical">Citlivé zdravotní informace prosím neposílejte formulářem; probereme je osobně.</p>
+<label><span data-t="note">Čtvrť a případná přání (nepovinné)</span><textarea name="note" maxlength="600" rows="3" data-ph="notePlaceholder" placeholder="Například Nové Butovice, raději jemnější tlak"></textarea></label><p class="form-hint" data-t="noMedical">Citlivé zdravotní informace prosím neposílejte formulářem; probereme je osobně.</p>
 
 <label class="check"><input name="terms" type="checkbox" required><span><span data-t="agreeText">Beru na vědomí zpracování údajů za účelem objednávky a platebního potvrzení.</span> <a href="privacy.php" data-t="privacyLink">Ochrana údajů a podmínky</a>.</span></label><button class="btn btn-dark submit" type="submit" id="sendOrder" data-t="submit">Vytvořit objednávku a QR platbu ↗</button><p id="formStatus" role="status" aria-live="polite"></p></form>
 <aside class="booking-side"><div style="<?=mm_photo_state(10)==='hidden'?'display:none':'background-image:url('.mm_photo_display(10).')'?>" class="side-image" role="img" aria-label="Relaxační prostředí"></div><div class="side-content"><span class="eyebrow" data-t="sideEyebrow">VÁŠ ČAS PATŘÍ VÁM</span><h3 data-t="sideTitle">Péče, která začíná nasloucháním.</h3><p data-t="sideText">Rezervace je požadavek na termín; konkrétní čas potvrdím osobně. Poukaz vznikne po potvrzené platbě.</p><div class="side-line">✓ <span data-t="sideOne">Vstupní rozhovor v ceně</span></div><div class="side-line">✓ <span data-t="sideTwo">Transparentní cena</span></div><div class="side-line">✓ <span data-t="sideThree">Přehledná QR platba</span></div></div></aside>
 </div><section id="paymentResult" class="payment-result" hidden><div class="payment-info"><span class="eyebrow" data-t="paymentEyebrow">OBJEDNÁVKA VYTVOŘENA</span><h3 data-t="paymentHeading">Vaše platební údaje</h3><p data-t="paymentLead">QR kód načtěte ve své bankovní aplikaci. Platba je dokončena až po připsání na účet a ověření v bance.</p><dl><dt data-t="payAmount">Částka</dt><dd id="payAmountValue"></dd><dt data-t="payAccount">Účet</dt><dd id="payAccountValue">223366333/2010</dd><dt>IBAN</dt><dd id="payIbanValue">CZ82 2010 0000 0002 2336 6333</dd><dt data-t="payVs">Variabilní symbol</dt><dd id="payVsValue"></dd><dt data-t="payStatus">Stav platby</dt><dd id="payState" data-t="pending">Čeká na platbu</dd></dl><button type="button" id="copyPay" class="btn btn-dark" data-t="copy">Kopírovat platební údaje</button><button type="button" id="checkPay" class="btn btn-quiet" data-t="check">Ověřit stav platby</button><a id="paymentPage" class="btn btn-quiet" href="#" target="_blank" rel="noopener noreferrer" hidden>Platební stránka / SEPA instrukce ↗</a><p id="payFeedback" aria-live="polite"></p></div><div class="qr-box"><div id="qrCode"></div><p data-t="qrNote">Naskenujte v mobilním bankovnictví.</p></div></section>
 </div></section>
-<section id="kontakt" class="contact-section"><div class="container contact-grid"><div><span class="eyebrow light" data-t="contactEyebrow">KONTAKT</span><h2 data-t="contactTitle">Rád vám odpovím na otázky.</h2><p data-t="contactDesc">Masáže a konzultace nabízím podle domluvy u vás nebo na adrese Márova 8, Praha 5.</p></div><div class="contact-links"><a href="mailto:info@jirijanousek.cz">✉ info@jirijanousek.cz</a><a href="tel:+420777796148">☎ +420 777 796 148</a><a href="https://jirijanousek.cz" target="_blank" rel="noopener">↗ jirijanousek.cz</a></div></div></section>
+<section id="kontakt" class="contact-section"><div class="container contact-grid"><div><span class="eyebrow light" data-t="contactEyebrow">KONTAKT</span><h2 data-t="contactTitle">Masáže s výjezdem po Praze 5</h2><p data-t="contactDesc">Za klienty jezdím do Stodůlek a Nových Butovic. Bydlíte jinde? Napište mi svou čtvrť a domluvíme se na možnosti výjezdu i případném příplatku. Na adrese Márova 8, Praha 5 přijímám po předchozí domluvě.</p></div><div class="contact-links"><a href="mailto:info@jirijanousek.cz">✉ info@jirijanousek.cz</a><a href="tel:+420777796148">☎ +420 777 796 148</a><a href="https://jirijanousek.cz" target="_blank" rel="noopener">↗ jirijanousek.cz</a></div></div></section>
 <section class="section contact-form-section" id="kontaktni-formular">
  <div class="container contact-form-layout">
   <div class="contact-form-intro">
    <span class="eyebrow" data-contact="eyebrow">OSOBNÍ KONTAKT</span>
    <h2 data-contact="title">Napište mi. Rád odpovím.</h2>
-   <p data-contact="description">Máte otázku k masážím, volným termínům nebo dárkovým poukazům? Nechte mi zprávu. Odpověď dostanete osobně.</p>
+   <p data-contact="description">Napište mi dotaz nebo soukromou zpětnou vazbu po masáži. Vaši zprávu na webu nezveřejním.</p>
    <div class="contact-quick"><a href="tel:+420777796148">☎ +420 777 796 148</a><a href="mailto:info@jirijanousek.cz">✉ info@jirijanousek.cz</a></div>
   </div>
   <form id="messageForm" class="contact-form-card" novalidate>
@@ -197,6 +242,7 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
      <option value="Dotaz k masáži" data-contact="subjectMassage">Dotaz k masáži</option>
      <option value="Termíny a rezervace" data-contact="subjectBooking">Termíny a rezervace</option>
      <option value="Dárkové poukazy" data-contact="subjectGift">Dárkové poukazy</option>
+     <option value="Zpětná vazba po masáži" data-contact="feedback">Zpětná vazba po masáži</option>
      <option value="Jiný dotaz" data-contact="subjectOther">Jiný dotaz</option>
     </select></label>
    </div>
