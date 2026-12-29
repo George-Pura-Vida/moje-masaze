@@ -14,23 +14,23 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 $seoCopy = json_decode(<<<'DOTYK'
 {
   "cs": [
-    "Masáže Praha 5 – Stodůlky | Výjezd k vám | Jiří Janoušek",
-    "Přijedu za vámi do Stodůlek i Nových Butovic. Masáž zad a šíje, relaxační i sportovní masáže v Praze 5. Dopravu dohodneme předem.",
+    "Masáže u vás doma v Praze | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek nabízí relaxační a sportovní masáže i masáže zad a šíje po celé Praze. Po domluvě také na adrese Márova 8, Praha 5.",
     "cs_CZ"
   ],
   "en": [
-    "Mobile massage in Prague 5 | Stodůlky & Nové Butovice",
-    "Book a home massage in Prague 5. Relaxing, sports, back and neck massage in Stodůlky and Nové Butovice. Travel fees agreed in advance.",
+    "Home massage in Prague | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek offers relaxation, sports, back and neck massages across Prague. Appointments at Márova 8, Prague 5 are also available by arrangement.",
     "en_GB"
   ],
   "sk": [
-    "Masáže u vás doma v Prahe 5 | Stodůlky a Nové Butovice",
-    "Relaxačná a športová masáž aj masáž chrbta a šije u vás doma v Prahe 5. Výjazd a prípadný príplatok dohodneme vopred.",
+    "Masáže u vás doma v Prahe | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek ponúka relaxačné a športové masáže aj masáže chrbta a šije po celej Prahe. Po dohode aj na adrese Márova 8, Praha 5.",
     "sk_SK"
   ],
   "es": [
-    "Masajes a domicilio en Praga 5 | Stodůlky y Nové Butovice",
-    "Masajes relajantes, deportivos y de espalda y cuello en tu domicilio en Praga 5. Acordamos cualquier suplemento de desplazamiento de antemano.",
+    "Masajes a domicilio en Praga | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek ofrece masajes relajantes, deportivos, de espalda y de cuello en toda Praga. También en Márova 8, Praga 5, con cita previa.",
     "es_ES"
   ]
 }
@@ -60,7 +60,7 @@ $canonical = 'https://moje-masaze.jirijanousek.cz/'.($pageLang === 'cs' ? '' : '
 <meta property="og:title" content="<?=mm_escape($pageTitle)?>">
 <meta property="og:description" content="<?=mm_escape($pageDescription)?>">
 <meta property="og:url" content="<?=$canonical?>">
-<meta property="og:site_name" content="Dotyk &amp; klid">
+<meta property="og:site_name" content="Dotyk &amp; klid – Jiří Janoušek">
 <meta property="og:image" content="https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -70,31 +70,81 @@ $canonical = 'https://moje-masaze.jirijanousek.cz/'.($pageLang === 'cs' ? '' : '
 <meta name="twitter:image" content="https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": "https://moje-masaze.jirijanousek.cz/#maser",
-  "name": "Dotyk & klid – Jiří Janoušek",
-  "url": "https://moje-masaze.jirijanousek.cz/",
-  "image": "https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg",
-  "telephone": "+420777796148",
-  "email": "info@jirijanousek.cz",
-  "description": "Masáže u klienta v Praze 5, ve Stodůlkách a v Nových Butovicích. Na Márově 8 po domluvě. Výjezd a případný příplatek sjednáme předem.",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Márova 8",
-    "addressLocality": "Praha 5 – Stodůlky",
-    "postalCode": "155 00",
-    "addressCountry": "CZ"
-  },
-  "areaServed": [
-    "Praha",
-    "Praha 5",
-    "Stodůlky",
-    "Nové Butovice"
-  ],
-  "priceRange": "<?=min($p60,$p180)?>–<?=max($p60,$p180)?> CZK"
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://moje-masaze.jirijanousek.cz/#maser",
+      "name": "Dotyk & klid – Jiří Janoušek",
+      "url": "https://moje-masaze.jirijanousek.cz/",
+      "image": "https://moje-masaze.jirijanousek.cz/dotyk-klid-praha-5.jpg",
+      "telephone": "+420777796148",
+      "email": "info@jirijanousek.cz",
+      "description": <?=json_encode($pageDescription,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>,
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Márova 8",
+        "addressLocality": "Praha 5 – Stodůlky",
+        "postalCode": "155 00",
+        "addressCountry": "CZ"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Praha"
+      },
+      "priceRange": "<?=min($p60,$p180)?>–<?=max($p60,$p180)?> CZK",
+      "alternateName": "Dotyk & klid",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "IČO",
+        "value": "13798804"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://jirijanousek.cz/#person",
+      "name": "Jiří G. Janoušek",
+      "alternateName": "Jiří Janoušek",
+      "url": "https://jirijanousek.cz/",
+      "jobTitle": "Masér",
+      "worksFor": {
+        "@id": "https://moje-masaze.jirijanousek.cz/#maser"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://moje-masaze.jirijanousek.cz/#website",
+      "url": "https://moje-masaze.jirijanousek.cz/",
+      "name": "Dotyk & klid – Jiří Janoušek",
+      "alternateName": "Dotyk & klid",
+      "publisher": {
+        "@id": "https://moje-masaze.jirijanousek.cz/#maser"
+      },
+      "inLanguage": [
+        "cs",
+        "sk",
+        "en",
+        "es"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "url": <?=json_encode($canonical,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>,
+      "name": <?=json_encode($pageTitle,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>,
+      "inLanguage": <?=json_encode($pageLang,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?>,
+      "isPartOf": {
+        "@id": "https://moje-masaze.jirijanousek.cz/#website"
+      },
+      "mainEntity": {
+        "@id": "https://moje-masaze.jirijanousek.cz/#maser"
+      },
+      "author": {
+        "@id": "https://jirijanousek.cz/#person"
+      }
+    }
+  ]
 }</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://images.unsplash.com">
+<?php if(mm_photo_state(0)==='original'):?><link rel="preconnect" href="https://images.unsplash.com"><?php endif;?>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=<?= (int)filemtime(__DIR__.'/style.css') ?>">
@@ -231,7 +281,7 @@ html .hero h1{font-size:clamp(2rem, min(9.2vw, 4.5rem), 4.9rem);text-wrap:balanc
 <img class="hero-image" src="<?=mm_photo_url(0)?>" fetchpriority="high" alt="Úvodní fotografie">
 <?php endif;?>
 </picture><div class="hero-shade"></div>
-<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">PROSTOR PRO KLID. ČAS PRO SEBE.</span><h1 data-t="heroTitle">Masáže u vás doma <br>Praha 5</h1><p data-t="heroText">Přijedu za vámi do Stodůlek i Nových Butovic. Vyberte si relaxační masáž, masáž zad a šíje nebo regeneraci po sportu.</p><div class="intro-price"><strong>60 min &nbsp;·&nbsp; <?=mm_money($p60*100)?></strong><span data-t="travelShort">Pouze Praha · doprava po domluvě</span></div><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Domluvit masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
+<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">PROSTOR PRO KLID. ČAS PRO SEBE.</span><h1 data-t="heroTitle">Masáže u vás doma <br>Praha</h1><p data-t="heroText">Přijedu za vámi na zadanou adresu v Praze. Vyberte si relaxační masáž, masáž zad a šíje nebo regeneraci po sportu.</p><div class="intro-price"><strong>60 min &nbsp;·&nbsp; <?=mm_money($p60*100)?></strong><span data-t="travelShort">Pouze Praha · doprava po domluvě</span></div><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Domluvit masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
 <section class="benefits"><div class="container benefits-grid"><div>❁ <span data-t="benefit1">Individuální přístup</span></div><div>≈ <span data-t="benefit2">Uvolnění napětí</span></div><div>♧ <span data-t="benefit3">Regenerace po sportu</span></div><div>♡ <span data-t="benefit4">Respekt a diskrétnost</span></div></div></section>
 <section id="sluzby" class="section warm"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="servicesEyebrow">VĚDOMÁ PÉČE O TĚLO</span><h2 data-t="servicesTitle">Jakou masáž si vyberete?</h2><p data-t="servicesLead">Každé setkání přizpůsobuji tomu, co právě potřebujete – relaxaci, regeneraci nebo pozornost konkrétní oblasti.</p></div>
 <div class="services-grid">
