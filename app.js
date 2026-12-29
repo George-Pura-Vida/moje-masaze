@@ -3,7 +3,28 @@ import {translations} from './i18n.js?v=7';
 const $=s=>document.querySelector(s),form=$('#bookingForm'),duration=$('#duration'),quantity=$('#count'),kind=$('#kind'),currency=$('#currency');
 const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#currencyHelp'),submit=$('#sendOrder');
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');
-const seoCs=["Masáže Praha 5 – Stodůlky | Výjezd k vám | Jiří Janoušek","Přijedu za vámi do Stodůlek i Nových Butovic. Masáž zad a šíje, relaxační i sportovní masáže v Praze 5. Dopravu dohodneme předem.","cs_CZ"];
+const pageMetadata={
+  "cs": [
+    "Masáže u vás doma v Praze | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek nabízí relaxační a sportovní masáže i masáže zad a šíje po celé Praze. Po domluvě také na adrese Márova 8, Praha 5.",
+    "cs_CZ"
+  ],
+  "en": [
+    "Home massage in Prague | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek offers relaxation, sports, back and neck massages across Prague. Appointments at Márova 8, Prague 5 are also available by arrangement.",
+    "en_GB"
+  ],
+  "sk": [
+    "Masáže u vás doma v Prahe | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek ponúka relaxačné a športové masáže aj masáže chrbta a šije po celej Prahe. Po dohode aj na adrese Márova 8, Praha 5.",
+    "sk_SK"
+  ],
+  "es": [
+    "Masajes a domicilio en Praga | Dotyk & klid – Jiří Janoušek",
+    "Jiří Janoušek ofrece masajes relajantes, deportivos, de espalda y de cuello en toda Praga. También en Márova 8, Praga 5, con cita previa.",
+    "es_ES"
+  ]
+};
 const original=new Map();document.querySelectorAll('[data-t]').forEach(el=>original.set(el,el.textContent));
 const originalHeading=new Map();for(const key of ['heroTitle','aboutTitle']){const el=document.querySelector('[data-t="'+key+'"]');if(el)originalHeading.set(el,el.innerHTML);}
 const ui={
@@ -43,7 +64,7 @@ function renderLang(){
  form.querySelector('.currency-choice label>span').textContent=t('currencyLabel');
  setSlotNotice($('#date').value?'ready':'initial');
  renderContactLanguage();
- const meta=lang==='cs'?seoCs:['seoTitle','seoDescription','seoLocale'].map(t);
+ const meta=pageMetadata[lang] || pageMetadata.cs;
  const suffix=lang==='cs'?'':'?lang='+lang;
  const url=location.origin+'/'+suffix;
  document.title=meta[0];
