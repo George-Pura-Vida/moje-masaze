@@ -1,0 +1,123 @@
+/* Moje masáže • authenticated workspace */
+body.desk{--ink:#163c34;--pine:#103d34;--line:#dce6e0;--muted:#586f68;--side:203px;color:var(--ink);background:#f4f7f5;min-height:100vh;padding-left:var(--side);font:14px/1.42 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.desk [hidden]{display:none!important}
+.desk a{color:#176553}
+.desk header{padding:9px 2.2vw;background:#fff;color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;gap:8px}
+.desk header h1{font:600 14px "Segoe UI",sans-serif;display:inline}
+.desk header small{font-size:13px;border-left:1px solid #cad7d1;margin-left:12px;padding-left:12px}
+.desk .logout{background:#edf4f0;color:#31594e;padding:7px 12px;margin-left:12px}
+.desk main{max-width:1390px;padding:0 clamp(16px,2.2vw,34px);margin:0 auto}
+.desk .crmnav{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;flex-flow:column nowrap;gap:3px;overflow:auto;background:var(--pine);padding:17px 12px;margin:0}
+.desk .crmnav .brandmark{display:flex;align-items:center;color:#fff4da;gap:8px;font:21px Georgia,serif;padding:2px 6px 6px}
+.desk .brandmark svg{color:#edc588}
+.desk .crmnav small{display:block;color:#a6c4b8;font-size:10px;font-weight:650;letter-spacing:1.55px;text-transform:uppercase;margin:20px 12px 6px}
+.desk .crmnav a{background:transparent;color:#e2eee8;font-size:13.5px;line-height:20px;padding:10px 12px;border:0;border-radius:7px;font-weight:500;gap:11px;white-space:nowrap;display:flex;align-items:center}
+.desk .crmnav a:hover{background:#205248}
+.desk .crmnav a[aria-current]{background:#e2f0e7;color:#123e34;font-weight:650}
+.desk .crmnav b{margin-left:auto;color:#133e33;background:#f8cc8d;padding:0 6px;border-radius:5px}
+.desk h2,.desk h3,.desk #studio summary{font:650 17px/1.25 "Segoe UI",system-ui,sans-serif;color:var(--ink);margin:0}
+.desk h3{font-size:15px}
+.desk .deskbar,.desk .monthbar,.desk .syncbar,.desk .monthnav,.desk .legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.desk .deskbar{margin:17px 0}
+.desk #viewTitle{font-size:23px;margin-right:auto;letter-spacing:-.4px}
+.desk #fio,.desk .legend,.desk .syncbar{font-size:12px;color:var(--muted)}
+.desk #fio b{font-weight:600;white-space:nowrap}
+.desk #fio:before,.desk #syncState:before,.desk .legend span:before{content:"";display:inline-block;background:#26976a;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}
+.desk #fio.warn:before,.desk #syncState.warn:before{background:#d78123}
+.desk #fio.warn,.desk #syncState.warn{color:#954f0c}
+.desk .addOrder,.desk #syncNow{background:#14634f;color:white;font:600 13px "Segoe UI",sans-serif;text-decoration:none;padding:10px 14px;border-radius:7px}
+.desk .addOrder:hover{background:#134a3f}
+.desk .stats,.desk .crmdashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.desk .stats>div,.desk .crmkpi,.desk .crmpanel,.desk #studio details,.desk .visits{border:1px solid var(--line);background:#fff;border-radius:11px;box-shadow:0 2px 3px #153d3304;padding:16px;margin:0 0 12px;min-width:0}
+.desk .stats>div,.desk .crmkpi{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:center;gap:2px;margin:0;padding:10px 14px;overflow-wrap:anywhere}
+.desk .stats>div:nth-child(2){background:#e2f1e8;border-color:#cfe5d6}
+.desk .stats>div:nth-child(3){background:#fff4de;border-color:#f0e2c6}
+.desk .stats strong,.desk .crmkpi strong{font-size:20px;font-weight:650;line-height:1.32;color:var(--ink)}
+.desk .stats small,.desk .crmkpi span,.desk .crmhint{font-size:12.5px;color:var(--muted)}
+.desk .crmdashboard{background:#fff;border:1px solid var(--line);border-radius:10px;gap:0;overflow:hidden}
+.desk .crmkpi{border:0;border-radius:0;box-shadow:none;padding-block:8px}
+.desk .crmkpi strong{font-size:16px}
+.desk .crmkpi+.crmkpi{border-left:1px solid var(--line)}
+.desk .crmtitle{margin:0 0 9px}
+.desk .visits{max-height:202px;overflow:auto;padding:12px 16px}
+.desk .visits .crmhint{margin:0}
+.desk .visits a,.desk .legend a{font-size:12.5px;font-weight:600;text-decoration:none}
+.desk .visits a:hover,.desk .legend a:hover{text-decoration:underline}
+.desk .crmclient{background:#fff;border-color:var(--line);padding:9px;overflow-wrap:anywhere}
+.desk .monthbar{justify-content:space-between}
+.desk .monthnav{gap:7px}
+.desk .monthnav a{display:grid;place-items:center;min-width:33px;height:33px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-size:21px;line-height:1}
+.desk .monthnav h2{text-align:center;min-width:120px}
+.desk .monthnav a:last-child{padding:0 10px;font-size:13px;font-weight:600}
+.desk #syncNow{padding:9px 11px;background:#edf6f1;color:#165442;display:inline-flex;align-items:center;gap:7px;border:1px solid #cfe2d7}
+.desk #syncNow:hover,.desk .monthnav a:hover{background:#dfede6}
+.desk #syncNow:disabled{opacity:.7;cursor:progress}
+.desk .syncbar small{display:block;font-size:11.5px}
+.desk #syncState{color:#215e4d;font-weight:600}
+.desk .legend{margin:12px 0 9px;gap:6px 16px}
+.desk .legend span:nth-child(2):before{background:#d49745}
+.desk .legend span:nth-child(3):before{background:#8575bf}
+.desk .legend small{margin-left:auto;font-size:12px}
+.desk .crmcalendar{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.desk .crmweekday{background:#ecf3ef;color:#39594e;padding:6px;font-size:12px;font-weight:650}
+.desk .crmday{background:#fff;border:0;border-radius:0;min-height:72px;padding:5px 6px;min-width:0}
+.desk .crmday:nth-child(7n),.desk .crmday:nth-child(7n-1),.desk .crmday--empty{background:#f8faf8}
+.desk .crmday--today{box-shadow:inset 0 0 0 2px #20775d}
+.desk .crmday strong{line-height:18px;margin:0 0 2px;font-size:12px;font-weight:650}
+.desk .crmday strong i{display:none;font-style:normal}
+.desk .crmday--today strong{color:#12654c}
+.desk .crmevent{margin-top:3px;padding:3px 4px;line-height:1.25;font-size:12px;border-left-width:2px}
+.desk .external{background:#f0edfc;border-color:#8c7cc2;color:#524588;font-weight:550;white-space:nowrap;letter-spacing:-.1px}
+.desk .crmform label,.desk .crmcols>div{min-width:0}
+.desk .crmform label{flex:1 1 155px}
+.desk input,.desk select,.desk textarea{max-width:100%;border-color:#cfddd6}
+.desk button:focus-visible,.desk a:focus-visible,.desk summary:focus-visible{outline:3px solid #d5a150;outline-offset:2px}
+.desk #studio summary{font-size:15px}
+.desk #studio details{scroll-margin-top:155px}
+.desk footer{padding:14px}
+@media(max-width:1100px){
+ .desk .crmnav{position:sticky;top:0;width:auto;flex-flow:row nowrap;gap:4px;padding:5px 8px;scrollbar-width:thin;margin:0 -16px}
+ .desk .crmnav .brandmark,.desk .crmnav small{display:none}
+ .desk .crmnav a{padding:9px 10px;gap:6px;font-size:13px}
+ body.desk{padding:0}
+ .desk main{padding:0 16px}
+ .desk .crmevent{font-size:11.5px}
+ .desk .crmday{padding:4px}
+ .desk .crmcols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .desk .stats,.desk .crmdashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desk .stats{gap:6px}
+ .desk .stats>div,.desk .crmkpi{padding:7px 10px}
+ .desk .stats strong{font-size:18px}
+ .desk .crmkpi strong{font-size:15px}
+ .desk .crmkpi:nth-child(3){border-left:0}
+ .desk .deskbar{margin:11px 0;gap:8px}
+ .desk #viewTitle{font-size:19px}
+ .desk #fio{order:3;flex:0 0 100%}
+ .desk header small{display:none}
+ .desk .visits,.desk .crmpanel,.desk #studio details{padding:12px}
+ .desk .monthnav,.desk .syncbar{width:100%;justify-content:space-between;gap:6px}
+ .desk .monthnav a{min-width:40px;height:40px}
+ .desk .monthnav h2{min-width:auto}
+ .desk #syncNow{min-height:42px}
+ .desk .syncbar{font-size:12px}
+ .desk .syncbar small b{display:block}
+ .desk .legend{gap:5px 10px}
+ .desk .crmcalendar{display:block;border:0;overflow:visible}
+ .desk .crmweekday,.desk .crmday--empty{display:none}
+ .desk .crmday:not(.crmday--empty){display:flex;gap:5px;align-items:center;min-height:38px;flex-wrap:wrap;border-top:1px solid var(--line);padding:7px 4px}
+ .desk .crmday strong{width:42px;margin:0;font-size:13px}
+ .desk .crmday strong i{display:inline}
+ .desk [data-busy]{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 calc(100% - 50px)}
+ .desk [data-busy]:empty{display:none}
+ .desk .crmevent{font-size:12px;margin:0;padding:4px 5px}
+ .desk input:not([type=hidden]),.desk textarea,.desk select{font-size:16px}
+ .desk .crmclient{flex-wrap:wrap}
+ .desk #orders table,.desk #orders tbody,.desk #orders tr,.desk #orders td{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .desk #orders thead{display:none}
+ .desk #orders tr{padding-bottom:10px;border-bottom:3px solid var(--line)}
+ .desk #orders td{padding:10px 3px}
+ .desk #orders .scroll{overflow:visible}
+}
+@media(max-width:380px){.desk #syncNow{width:100%;justify-content:center}.desk .addOrder{padding:9px}.desk .monthnav{gap:3px}}

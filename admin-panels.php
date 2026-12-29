@@ -7,8 +7,10 @@ $search=trim((string)($_GET['q']??''));
 if(strlen($search)>100)$search=substr($search,0,100);
 $selected=(string)($_GET['client']??'');
 if(!preg_match('/\A[a-f0-9]{24}\z/D',$selected))$selected='';
-$month=(string)($_GET['month']??date('Y-m'));
-if(!preg_match('/\A20[2-4][0-9]-(?:0[1-9]|1[0-2])\z/D',$month))$month=date('Y-m');
+$zone=new DateTimeZone('Europe/Prague');
+$today=(new DateTimeImmutable('today',$zone))->format('Y-m-d');
+$month=(string)($_GET['month']??substr($today,0,7));
+if(!preg_match('/\A20[2-4][0-9]-(?:0[1-9]|1[0-2])\z/D',$month))$month=substr($today,0,7);
 $start=new DateTimeImmutable($month.'-01',new DateTimeZone('Europe/Prague'));
 $next=$start->modify('first day of next month');
 $monthPrev=$start->modify('-1 month')->format('Y-m');
@@ -23,23 +25,26 @@ $dates=$db->prepare("SELECT o.id,o.client_id,o.buyer_name,o.kind,o.status,o.appo
 $dates->execute([$start->format('Y-m-d'),$next->format('Y-m-d'),$start->format('Y-m-d'),$next->format('Y-m-d')]);
 $byDay=[];
 foreach($dates->fetchAll() as $event){if($event['visit_date']!=='')$byDay[$event['visit_date']][]=$event;}
-$googleDays=[];$googleError='';
-if(mm_google_connected()){
- try{
-  $zone=new DateTimeZone('Europe/Prague');
-  foreach(mm_google_busy_range($start,$next) as [$busyStart,$busyEnd]){
-   $time=(new DateTimeImmutable('@'.$busyStart))->setTimezone($zone);
-   $finish=(new DateTimeImmutable('@'.$busyEnd))->setTimezone($zone);
-   $counter=0;
-   while($time<$finish && $counter++<35){
-    $date=$time->format('Y-m-d');
-    if($date>=$next->format('Y-m-d'))break;
-    if($date>=$start->format('Y-m-d'))$googleDays[$date][]=$time->format('H:i').' · Google obsazeno';
-    $time=$time->modify('tomorrow')->setTime(0,0);
-   }
-  }
- }catch(Throwable $e){error_log('MM Google admin month: '.get_class($e));$googleError='Obsazenost Google Kalendáře nelze právě načíst.';}
-}
+$live=mm_admin_snapshot($db,$start);
+$googleDays=$live['days'];
+$months=['','Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+$week=['Po','Út','St','Čt','Pá','So','Ne'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 $clientSql="SELECT c.*,COUNT(o.id) AS order_count,
  COALESCE(SUM(CASE WHEN o.status='paid' AND o.currency='CZK' THEN o.amount_cents ELSE 0 END),0) AS paid_czk,
@@ -110,30 +115,48 @@ button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:
 @media(max-width:720px){.crmpanel{padding:14px}.crmcalendar{overflow-x:auto;min-width:680px}.crmcalwrap{overflow:auto}.crmdashboard{grid-template-columns:repeat(2,1fr)}.crmnav a{padding:8px 10px}.crmkpi strong{font-size:1.3rem}}
 </style>
 <nav class="crmnav" aria-label="Správa systému">
- <a href="#dashboard">📊 Přehled</a><a href="#clients">👥 Klienti</a>
- <a href="#calendar">📆 Kalendář</a><a href="#inquiries">✉️ Zprávy <?php if($inboxNew):?>(<?=$inboxNew?>)<?php endif;?></a>
- <a href="#orders">💳 Objednávky a platby</a><a href="#createOrder">+ Objednávka</a><a href="#pricing">Ceny a náklady</a><a href="#photos">Fotografie</a><a href="#appearance">Vzhled</a><a href="#security">🔐 Heslo a zabezpečení</a>
+ <div class="brandmark"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 31Q4 19 18 4Q32 19 18 31ZM18 31Q1 28 2 12Q18 14 18 31ZM18 31Q35 28 34 12Q18 14 18 31Z"/></svg>Moje masáže</div>
+ <small>Provoz</small><a href="#dashboard"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Přehled</a>
+ <a href="#calendar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M3 10h18 M8 3v4m8-4v4 M8 14h2m4 0h2m-8 3h2"/></svg>Kalendář</a>
+ <a href="#orders"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 8h8M8 12h8M8 16h4"/></svg>Objednávky</a>
+ <a href="#clients"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-2a6 5 0 0 0-12 0v2 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M16 4q6 3 0 6 M17 14q5 1 4 7"/></svg>Klienti</a>
+ <a href="#inquiries"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2z M2 6l10 7L22 6"/></svg>Zprávy<?php if($inboxNew):?> <b><?=$inboxNew?></b><?php endif;?></a>
+ <small>Nastavení</small><a href="#blocks"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>Blokace a Google</a>
+ <a href="#pricing"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18 M6 16v-6 M12 16V4 M18 16V8"/></svg>Ceny a náklady</a>
+ <a href="#photos"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M8 8h1"/></svg>Fotografie</a>
+ <a href="#appearance"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-7 2v4"/></svg>Vzhled</a>
+ <a href="#security"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-5"/></svg>Zabezpečení</a>
 </nav>
-<section id="dashboard" class="crmpanel"><h2>Manažerský přehled</h2>
- <p class="crmhint">Příjmy zahrnují pouze objednávky ověřeně uhrazené bankou. EUR a CZK se nesčítají dohromady.</p>
+<div class="deskbar">
+ <h2 id="viewTitle">Přehled</h2>
+ <span id="fio" class="<?=$live['fio']['stale']?'warn':''?>" title="Poslední úspěšná kontrola plateb v pražském čase">Fio · poslední kontrola <b><?=h($live['fio']['label'])?></b></span>
+ <a class="addOrder" href="#createOrder">＋ Nová objednávka</a>
+</div>
+
+
+
+
+<section id="dashboard"><div class="metrics">
+<div class="stats"><div><strong><?=$stats['all']?></strong><small>Objednávky</small></div><div><strong><?=$stats['paid']?></strong><small>Uhrazené</small></div><div><strong><?=$stats['pending']?></strong><small>Čeká na platbu</small></div><div><strong><?=$stats['gifts']?></strong><small>Dárkové poukazy</small></div></div></div>
+
  <div class="crmdashboard">
  <div class="crmkpi"><strong><?=number_format((int)$db->query('SELECT COUNT(*) FROM clients WHERE archived=0')->fetchColumn(),0,',',' ')?></strong><span>Aktivní klienti</span></div>
  <div class="crmkpi"><strong><?=number_format((int)($totals['CZK']['cents']??0)/100,0,',',' ')?> Kč</strong><span>Uhrazeno CZK</span></div>
  <div class="crmkpi"><strong><?=number_format((int)($totals['EUR']['cents']??0)/100,2,',',' ')?> €</strong><span>Uhrazeno EUR</span></div>
  <div class="crmkpi"><strong><?=$inboxNew?></strong><span>Nové zprávy</span></div>
- </div>
- <div class="crmtitle"><h3>Nejbližší potvrzené masáže</h3><span class="crmstatus">Zarezervováno</span></div>
- <?php if(!$upcoming):?><p class="crmhint">Zatím nejsou potvrzené budoucí termíny.</p><?php endif;?>
+ </div><div class="visits">
+<div class="crmtitle"><h3>Nejbližší masáže</h3><a href="#orders">Objednávky →</a></div>
+ <?php if(!$upcoming):?><p class="crmhint">Žádné nadcházející potvrzené termíny.</p><?php endif;?>
  <?php foreach($upcoming as $o):?><div class="crmclient">
  <div><strong><?=h($o['confirmed_date'].' '.$o['confirmed_time'])?> · <?=h($o['buyer_name'])?></strong>
  <small><?=h(MM_FOCUS[$o['focus']]??$o['focus'])?> · <?=h($o['duration'])?> minut</small></div>
  <a href="#orders">Objednávka</a></div><?php endforeach;?>
-</section>
+</div></section>
 <section id="clients" class="crmpanel">
- <div class="crmtitle"><h2>👥 Databáze klientů</h2><a href="admin.php?export=clients" style="font-weight:700">↓ Export CSV (Excel)</a></div>
+ <div class="crmtitle"><h2>Databáze klientů</h2><a href="admin.php?export=clients" style="font-weight:700">↓ Export CSV (Excel)</a></div>
  <p class="crmhint">Zrušeného klienta můžete obnovit. Smazání karty je trvalé. Každá objednávka a zpráva propojuje klientský profil podle e-mailu. Historie masáží a bankovních úhrad zůstává u objednávek.</p>
  <div class="crmcols"><div>
-  <form method="get" class="crmsearch"><input type="search" name="q" value="<?=h($search)?>" maxlength="100" placeholder="Hledat jméno, telefon nebo e-mail"><button type="submit">Hledat</button></form>
+  <form method="get" action="admin.php#clients" class="crmsearch"><input type="search" name="q" value="<?=h($search)?>" maxlength="100" placeholder="Hledat jméno, telefon nebo e-mail"><button type="submit">Hledat</button></form>
   <div class="crmlist">
   <?php if(!$clients):?><p>Žádní klienti neodpovídají hledání.</p><?php endif;?>
   <?php foreach($clients as $cl):?><div class="crmclient <?=$cl['archived']?'crmclient--archived':''?>">
@@ -165,23 +188,34 @@ button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:
   <?php endif;?>
  </div></div>
 </section>
-<section id="calendar" class="crmpanel">
- <div class="crmtitle"><h2>📆 Kalendář masáží a schůzek</h2><span class="crmhint">Evropský čas · Praha</span></div>
- <div class="crmcalhead"><a href="admin.php?month=<?=h($monthPrev)?>#calendar">← Předchozí</a>
- <strong><?=h($start->format('m / Y'))?></strong><a href="admin.php?month=<?=h($monthNext)?>#calendar">Další →</a></div>
- <?php if(mm_google_connected()):?><p class="crmhint">🟢 Google Calendar API připojeno · <strong><?=h(MM_GOOGLE_OWNER)?></strong>. Zobrazuje jen obsazenost (nikoliv názvy osobních událostí).</p><?php endif;?>
-<?php if($googleError!==''):?><p class="notice error"><?=h($googleError)?></p><?php endif;?>
+<section id="calendar" class="crmpanel" data-month="<?=h($month)?>">
+<div class="monthbar">
+ <div class="monthnav"><a aria-label="Předchozí měsíc" href="admin.php?month=<?=h($monthPrev)?>#calendar">‹</a>
+ <h2><?=h($months[(int)$start->format('n')].' '.$start->format('Y'))?></h2>
+ <a aria-label="Další měsíc" href="admin.php?month=<?=h($monthNext)?>#calendar">›</a><a href="admin.php#calendar">Dnes</a></div>
+ <div class="syncbar">
+ <div><span id="syncState" role="status" class="<?=$live['state']==='ok'?'':'warn'?>"><?=$live['state']==='ok'?'Google · každých 60 s':($live['state']==='offline'?'Google není připojen':'Google nelze načíst')?></span>
+ <small>Poslední úspěch <b id="syncStamp"><?=h($live['stamp']?:'—')?></b></small></div>
+ <button type="button" id="syncNow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3M4 13a8 8 0 0 0 15 3"/></svg>Synchronizovat nyní</button>
+ </div>
+</div>
+<div class="legend"><span>Potvrzeno</span><span>Žádost</span><span>Google obsazeno</span><a href="#blocks">Blokovat čas</a><small>Praha</small></div>
+<noscript>Pro automatickou obnovu zapněte JavaScript nebo obnovte stránku ručně.</noscript>
+
+
+
+
 <div class="crmcalwrap"><div class="crmcalendar">
  <?php foreach(['Po','Út','St','Čt','Pá','So','Ne'] as $day):?><div class="crmweekday"><?=$day?></div><?php endforeach;?>
  <?php for($pad=1;$pad<(int)$start->format('N');$pad++):?><div class="crmday crmday--empty"></div><?php endfor;?>
  <?php for($n=1;$n<=(int)$start->format('t');$n++):$date=$start->setDate((int)$start->format('Y'),(int)$start->format('m'),$n)->format('Y-m-d'); ?>
-  <div class="crmday <?=$date===date('Y-m-d')?'crmday--today':''?>"><strong><?=$n?></strong>
+  <div class="crmday <?=$date===$today?'crmday--today':''?>"><strong><i><?=$week[((int)$start->format('N')+$n-2)%7]?> </i><?=$n?></strong>
    <?php foreach($byDay[$date]??[] as $o):?><a class="crmevent <?=$o['appointment_status']==='confirmed'?'':'crmevent--pending'?>" href="#orders" title="<?=h($o['appointment_status']==='confirmed'?'Potvrzeno':'Předběžně')?>">
     <?=h($o['visit_time']?:'dle domluvy')?> · <?=h($o['buyer_name'])?> · <?=h($o['duration'])?> min
    </a><?php endforeach;?>
-   <?php foreach($googleDays[$date]??[] as $external):?><span class="crmevent" style="background:#e5e5f2;border-left-color:#7377b6" title="Obsazený úsek z Google Kalendáře (bez osobních údajů)">🔒 <?=h($external)?></span><?php endforeach;?>
+   <div data-busy="<?=$date?>"><?php foreach($googleDays[$date]??[] as $external):?><span class="crmevent external" title="Google · obsazeno"><?=h($external)?></span><?php endforeach;?></div>
   </div><?php endfor;?></div></div>
- <p class="crmhint">Zeleně jsou potvrzené termíny, béžově předběžné žádosti, fialově obsazenost Google Kalendáře. Po propojení se nové volné hodiny ověřují i přes Google Calendar FreeBusy.</p>
+
 </section>
 <dialog id="deleteInquiry" aria-labelledby="deleteMsgTitle">
  <form method="post">
@@ -209,7 +243,7 @@ button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:
  });
 })();
 </script>
-<section id="inquiries" class="crmpanel"><div class="crmtitle"><h2>✉️ Kontaktní formulář a zprávy</h2><span class="crmstatus"><?=$inboxNew?> nových</span></div>
+<section id="inquiries" class="crmpanel"><div class="crmtitle"><h2>Kontaktní formulář a zprávy</h2><span class="crmstatus"><?=$inboxNew?> nových</span></div>
  <p class="crmhint">Zprávy přicházejí z formuláře na webu; klient i správce dostávají samostatné grafické potvrzení e-mailem.</p>
  <?php if(!$messages):?><p>Žádná zpráva zatím nepřišla.</p><?php endif;?>
  <?php foreach($messages as $m):?><div class="crminquiry">
@@ -229,7 +263,7 @@ button.eraseMessage:hover,#deleteInquiry .eraseMessage{background:#902c20;color:
 </section>
 
 <section class="crmpanel" id="security">
- <div class="crmtitle"><h2>🔐 Administrátorský účet a zabezpečení</h2><span class="crmstatus">Pouze správce</span></div>
+ <div class="crmtitle"><h2>Administrátorský účet a zabezpečení</h2><span class="crmstatus">Pouze správce</span></div>
  <p>Účet: <strong>jgjanousek@gmail.com</strong>. Nové heslo zůstává výhradně ve formě bezpečného hashe v soukromé části serveru, mimo zdrojový kód a veřejný GitHub.</p>
  <div class="crmcols">
   <div><h3>Změnit administrátorské heslo</h3>

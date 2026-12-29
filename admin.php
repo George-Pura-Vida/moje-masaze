@@ -17,6 +17,17 @@ function redirect_admin(string $msg=''): never {
  header('Location: admin.php'.($msg?'?notice='.rawurlencode($msg):''),true,303);exit;
 }
 $alert='';$authenticated=mm_admin_is_logged_in();
+if(isset($_GET['availability'])){
+ if(!$authenticated)mm_json(401,['error'=>'login']);
+ if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||($_SERVER['HTTP_X_MM_ADMIN']??'')!=='calendar')mm_json(403,['error'=>'request']);
+ $target=$_GET['month']??'';
+ if(!is_string($target)||!preg_match('/^20[2-4][0-9]-(0[1-9]|1[0-2])$/D',$target))mm_json(400,['error'=>'month']);
+ session_write_close();
+ define('MM_AUTHENTICATED',true);
+ require __DIR__.'/admin-live.php';
+ try{mm_json(200,mm_admin_snapshot(mm_db(),new DateTimeImmutable($target.'-01',new DateTimeZone('Europe/Prague'))));}
+ catch(Throwable $e){mm_json(503,['error'=>'unavailable']);}
+}
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  $csrf=(string)($_POST['csrf']??'');
  if(!hash_equals(mm_csrf(),$csrf)){http_response_code(403);$alert='Neplatný bezpečnostní token. Obnovte stránku.';}
@@ -140,8 +151,8 @@ function h(mixed $s): string {return mm_escape($s);}
 <style>
 :root{font-family:system-ui,Arial,sans-serif;color:#27372d;background:#f8f3ea}*{box-sizing:border-box}body{margin:0}header{background:#1c2a21;color:#fff;padding:19px 4vw;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:1.6rem}header a{color:#e4c28b;text-decoration:none}main{max-width:1300px;margin:36px auto;padding:0 20px}button,.button{border:0;border-radius:8px;padding:10px 16px;background:#2a422f;color:#fff;font-weight:700;cursor:pointer}button:hover{background:#36583d}.logout{background:#ffffff22}input,select{padding:10px;border-radius:7px;border:1px solid #d9cebb;font:inherit;min-width:0}label{font-size:.83rem;font-weight:600;display:grid;gap:5px}.login{max-width:410px;margin:35px auto;padding:25px;background:#fff;border:1px solid #e2d7c6;border-radius:15px}.login input{width:100%}.login button{width:100%;margin-top:19px}p{line-height:1.6}.notice{padding:12px 17px;margin:15px 0;background:#fff4d7;border-left:4px solid #b98c51;border-radius:6px}.error{background:#fff0ec;border-left-color:#b84d40}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:24px}.stats>div{background:white;border:1px solid #eee1d1;padding:20px;border-radius:12px}.stats strong{display:block;font-size:1.8rem}.stats small{color:#636b62}table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:.83rem}thead th{text-align:left;background:#2b3c2e;color:#fff;padding:14px 12px}tbody td{padding:15px 12px;vertical-align:top;border-bottom:1px solid #e9e5df}tbody tr:nth-child(2n){background:#fcfaf6}td p{margin:3px 0;font-size:.78rem;color:#697265;overflow-wrap:anywhere}td strong{display:block}a{color:#845529}form.inline{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:7px 0}form.inline button{font-size:.72rem;padding:9px 11px}form.inline input{max-width:130px;padding:7px}form.inline select{padding:7px} .tag{display:inline-block;background:#e5eee4;padding:3px 8px;border-radius:8px;font-size:.76rem}.pending{background:#f5e9ce}.muted{color:#6b736d}.scroll{overflow:auto;border-radius:14px;box-shadow:0 10px 32px #332b1a0b}footer{padding:35px 0;text-align:center;font-size:.78rem;color:#6f776e}@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}table{min-width:1080px}}@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}} 
 .recordActions{display:flex;flex-direction:column;gap:7px;align-items:flex-start;margin:8px 0;max-width:230px;white-space:normal}.recordActions form{margin:0}.recordActions button{font:600 14px system-ui;padding:9px 12px;white-space:normal}.recordActions .erase{color:#972c21;background:#fff2ee;border:1px solid #d6a49a}.recordActions .cancelVisit{color:#fff;background:#8b442a}.recordActions small{color:#605949}@media(max-width:720px){body .crmclient{flex-wrap:wrap;overflow-wrap:anywhere}}
-</style></head>
-<body><header><div><h1>❁ Moje masáže · Administrace</h1><small>Jiří Janoušek | Objednávky a dárkové poukazy</small></div><div><a href="/">← Web</a> <?php if($authenticated):?><form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><button name="action" value="logout" class="logout">Odhlásit se</button></form><?php endif;?></div></header>
+</style><?php if($authenticated):?><link rel="stylesheet" href="admin-compact.css?v=<?=filemtime(__DIR__.'/admin-compact.css')?>"><script defer src="admin-compact.js?v=<?=filemtime(__DIR__.'/admin-compact.js')?>"></script><?php endif;?></head>
+<body class="<?=$authenticated?'desk':''?>"><header><div><h1>Moje masáže</h1><small>Jiří Janoušek</small></div><div><a href="/">Web ↗</a> <?php if($authenticated):?><form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?=h(mm_csrf())?>"><button name="action" value="logout" class="logout">Odhlásit se</button></form><?php endif;?></div></header>
 <main>
 <?php if($notice!==''):?><div class="notice"><?=h($notice)?></div><?php endif;?>
 <?php if($alert!==''):?><div class="notice error"><?=h($alert)?></div><?php endif;?>
@@ -169,10 +180,11 @@ function h(mixed $s): string {return mm_escape($s);}
 <button type="submit">Poslat odkaz pro obnovu</button></form></details></section>
 <?php endif;?>
 <?php else:?>
+<?php define('MM_AUTHENTICATED',true);require __DIR__.'/admin-live.php';require __DIR__.'/admin-panels.php'; ?>
 <?php require __DIR__.'/studio-panel.php'; ?>
-<div class="stats"><div><strong><?=$stats['all']?></strong><small>Všechny objednávky</small></div><div><strong><?=$stats['paid']?></strong><small>Ověřeně uhrazené</small></div><div><strong><?=$stats['pending']?></strong><small>Čekají na platbu</small></div><div><strong><?=$stats['gifts']?></strong><small>Dárkové poukazy</small></div></div>
-<section style="background:white;border:1px solid #e5d8c8;padding:20px;border-radius:14px;margin:12px 0 25px">
-<h2 style="margin:0 0 12px">📆 Rezervační kalendář</h2>
+
+<section class="crmpanel" id="blocks">
+<h2>Blokace a propojení kalendáře</h2>
 <p>Volné termíny se kontrolují proti interním rezervacím a blokacím<?php if(mm_google_connected()):?> i proti vašemu propojenému Google Kalendáři<?php endif;?>. Při potvrzení termínu se událost synchronizuje přes Google Calendar API, pokud je účet autorizovaný.</p>
 <p><a class="button" href="google-calendar.php" style="background:#2c4935;color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;display:inline-block;font-weight:700">🔗 Google Calendar API · <?=mm_google_connected()?'Připojeno':'Propojit účet'?></a>
 <span class="tag"><?=mm_google_connected()?'Google API aktivní':'Google API neaktivní'?></span></p>
@@ -190,10 +202,11 @@ function h(mixed $s): string {return mm_escape($s);}
 <span><?=h($b['block_date'])?> · <?=h($b['start_time'])?>–<?=h($b['end_time'])?> · <?=h($b['note'])?></span>
 <button name="action" value="delete_block" onclick="return confirm('Odstranit blokaci?')" style="padding:5px 9px">×</button></form><?php endforeach;?></div><?php endif;?>
 </section>
-<?php define("MM_AUTHENTICATED",true);require __DIR__."/admin-panels.php"; ?>
-<div id="orders"></div>
-<h2>Posledních 200 objednávek</h2><p class="muted">Bankovní platbu potvrzuje výhradně Fio API. Neuhrazené žádosti a zrušené objednávky lze trvale smazat. Potvrzený termín nejdřív zrušte.</p>
+
+<section class="crmpanel" id="orders">
+<h2>Objednávky a platby</h2><p class="crmhint">Posledních 200 objednávek. Bankovní platbu potvrzuje výhradně Fio API. Neuhrazené žádosti a zrušené objednávky lze trvale smazat. Potvrzený termín nejdřív zrušte.</p>
 <div class="scroll"><table><thead><tr><th>Objednávka</th><th>Klient</th><th>Služba</th><th>Úhrada</th><th>Správa</th></tr></thead><tbody>
+<?php if(!$orders):?><tr><td colspan="5">Zatím nemáte žádné objednávky. <a href="#createOrder">Vytvořit objednávku</a></td></tr><?php endif;?>
 <?php foreach($orders as $o):?>
 <tr><td><strong><?=date('d.m.Y H:i',(int)$o['created_at'])?></strong><p>VS: <?=h($o['vs'])?></p><p><?=h($o['kind']==='gift'?'🎁 Poukaz':'📅 Termín')?></p><?php mm_order_buttons($o);?></td>
 <td><strong><?=h($o['buyer_name'])?></strong><p><a href="mailto:<?=h($o['email'])?>"><?=h($o['email'])?></a></p><p><?=h($o['phone'])?></p><?php if($o['recipient']!==''):?><p>Pro: <?=h($o['recipient'])?></p><?php endif;?></td>
@@ -223,6 +236,6 @@ function h(mixed $s): string {return mm_escape($s);}
 <?php endif;?>
 </td></tr>
 <?php endforeach;?>
-</tbody></table></div>
+</tbody></table></div></section>
 <?php endif;?>
 </main><footer>Moje masáže · Soukromá správa objednávek • <?=date('Y')?></footer></body></html>
