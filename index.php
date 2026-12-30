@@ -14,8 +14,8 @@ $p60=$tariff['p60'];$p180=$tariff['p180'];
 $seoCopy = json_decode(<<<'DOTYK'
 {
   "cs": [
-    "Masáže u vás doma v Praze | Dotyk & klid – Jiří Janoušek",
-    "Jiří Janoušek nabízí relaxační a sportovní masáže i masáže zad a šíje po celé Praze. Po domluvě také na adrese Márova 8, Praha 5.",
+    "Mobilní masáže Praha | Masáže u vás doma – Jiří Janoušek",
+    "Mobilní masáže po celé Praze včetně Stodůlek a Nových Butovic. Vyberte si relaxační masáž, masáž zad a šíje nebo sportovní masáž a domluvte si termín online.",
     "cs_CZ"
   ],
   "en": [
@@ -281,7 +281,7 @@ html .hero h1{font-size:clamp(2rem, min(9.2vw, 4.5rem), 4.9rem);text-wrap:balanc
 <img class="hero-image" src="<?=mm_photo_url(0)?>" fetchpriority="high" alt="Úvodní fotografie">
 <?php endif;?>
 </picture><div class="hero-shade"></div>
-<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">PROSTOR PRO KLID. ČAS PRO SEBE.</span><h1 data-t="heroTitle">Masáže u vás doma <br>Praha</h1><p data-t="heroText">Přijedu za vámi na zadanou adresu v Praze. Vyberte si relaxační masáž, masáž zad a šíje nebo regeneraci po sportu.</p><div class="intro-price"><strong>60 min &nbsp;·&nbsp; <?=mm_money($p60*100)?></strong><span data-t="travelShort">Pouze Praha · doprava po domluvě</span></div><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Domluvit masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
+<div class="container hero-inner"><div class="hero-copy"><span class="eyebrow light" data-t="heroEyebrow">PROSTOR PRO KLID. ČAS PRO SEBE.</span><h1 data-t="heroTitle">Masáže u vás doma <br>v Praze</h1><p data-t="heroText">Nabízím mobilní masáže po celé Praze. Přijedu k vám domů s masážním lehátkem a olejem. Vyberte si relaxační masáž, masáž zad a šíje nebo regeneraci po sportu.</p><div class="intro-price"><strong>60 min &nbsp;·&nbsp; <?=mm_money($p60*100)?></strong><span data-t="travelShort">Pouze Praha · doprava po domluvě</span></div><div class="hero-buttons"><a class="btn btn-gold" href="#rezervace" data-t="heroButton">Domluvit masáž ↗</a><a class="btn btn-outline" href="#sluzby" data-t="heroExplore">Prohlédnout služby</a></div></div><div class="hero-note"><span>✦</span><span data-t="heroNote">Pečující dotek • Klid • Důvěra</span></div></div></section>
 <section class="benefits"><div class="container benefits-grid"><div>❁ <span data-t="benefit1">Individuální přístup</span></div><div>≈ <span data-t="benefit2">Uvolnění napětí</span></div><div>♧ <span data-t="benefit3">Regenerace po sportu</span></div><div>♡ <span data-t="benefit4">Respekt a diskrétnost</span></div></div></section>
 <section id="sluzby" class="section warm"><div class="container"><div class="section-heading"><span class="eyebrow" data-t="servicesEyebrow">VĚDOMÁ PÉČE O TĚLO</span><h2 data-t="servicesTitle">Jakou masáž si vyberete?</h2><p data-t="servicesLead">Každé setkání přizpůsobuji tomu, co právě potřebujete – relaxaci, regeneraci nebo pozornost konkrétní oblasti.</p></div>
 <div class="services-grid">
@@ -329,7 +329,7 @@ html .hero h1{font-size:clamp(2rem, min(9.2vw, 4.5rem), 4.9rem);text-wrap:balanc
 <details><summary><span data-t="q3">Můžu přijít k vám?</span></summary><p data-t="a3">Ano, po domluvě na adrese Márova 8, Praha 5. Při rezervaci vyberte tuto adresu jako místo masáže.</p></details>
 <details><summary><span data-t="q4">Kdy je termín potvrzený?</span></summary><p data-t="a4">Ve formuláři mi navrhnete datum a čas. Termín platí, jakmile si ho společně potvrdíme.</p></details></div>
 </div></section>
-<section id="kontakt" class="contact-section"><div class="container contact-grid"><div><span class="eyebrow light" data-t="contactEyebrow">KONTAKT</span><h2 data-t="contactTitle">Masáže s výjezdem po Praze</h2><p data-t="contactDesc">Přijedu k vám pouze po Praze. Působím ve Stodůlkách a Nových Butovicích. Do zprávy napište pražskou čtvrť. Výjezd i případný příplatek si domluvíme předem. Na adrese Márova 8, Praha 5 přijímám po předchozí domluvě.</p></div><div class="contact-links"><a href="mailto:info@jirijanousek.cz">✉ info@jirijanousek.cz</a><a href="tel:+420777796148">☎ +420 777 796 148</a><a href="https://jirijanousek.cz" target="_blank" rel="noopener">↗ jirijanousek.cz</a></div></div></section>
+<section id="kontakt" class="contact-section"><div class="container contact-grid"><div><span class="eyebrow light" data-t="contactEyebrow">KONTAKT</span><h2 data-t="contactTitle">Mobilní masáže v Praze 5 – Stodůlky a Nové Butovice</h2><p data-t="contactDesc">Za masáží nemusíte cestovat. Přijedu k vám do Stodůlek, Nových Butovic i dalších částí Prahy. Při rezervaci stačí uvést čtvrť. Termín a případný příplatek za dopravu si domluvíme předem. Pokud chcete přijít ke mně, vyberte v rezervaci Márovu 8, Praha 5.</p></div><div class="contact-links"><a href="mailto:info@jirijanousek.cz">✉ info@jirijanousek.cz</a><a href="tel:+420777796148">☎ +420 777 796 148</a><a href="https://jirijanousek.cz" target="_blank" rel="noopener">↗ jirijanousek.cz</a></div></div></section>
 <section class="section contact-form-section" id="kontaktni-formular">
  <div class="container contact-form-layout">
   <div class="contact-form-intro">
