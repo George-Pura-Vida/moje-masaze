@@ -5,8 +5,8 @@ const priceLabel=$('#total'),discountLabel=$('#discountInfo'),currencyHelp=$('#c
 const pay=$('#paymentResult'),formStatus=$('#formStatus'),paymentFeedback=$('#payFeedback');
 const pageMetadata={
   "cs": [
-    "Masáže u vás doma v Praze | Dotyk & klid – Jiří Janoušek",
-    "Jiří Janoušek nabízí relaxační a sportovní masáže i masáže zad a šíje po celé Praze. Po domluvě také na adrese Márova 8, Praha 5.",
+    "Mobilní masáže Praha | Masáže u vás doma – Jiří Janoušek",
+    "Mobilní masáže po celé Praze včetně Stodůlek a Nových Butovic. Vyberte si relaxační masáž, masáž zad a šíje nebo sportovní masáž a domluvte si termín online.",
     "cs_CZ"
   ],
   "en": [
